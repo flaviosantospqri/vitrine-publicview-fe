@@ -146,7 +146,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
     const timer = window.setInterval(() => setNow(new Date()), 15000)
     return () => window.clearInterval(timer)
   }, [])
-  useEffect(() => { track('page_view') }, [store.tenantSlug])
+  useEffect(() => { if (store.tenantId && !demo) track('page_view') }, [store.tenantId, demo])
   useEffect(() => {
     if (!notice) return
     const timer = window.setTimeout(() => setNotice(''), 2600)
