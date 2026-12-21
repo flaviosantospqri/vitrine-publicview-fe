@@ -1,0 +1,10 @@
+{
+  "description": "Cardápio digital da Padaria e Restaurante Sabor & Arte para consultar produtos, montar pedidos e enviar pelo WhatsApp, com gestão simples para a equipe.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

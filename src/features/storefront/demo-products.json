@@ -1,0 +1,10 @@
+[
+  { "id": 1, "nome": "Cookie de chocolate", "categoria": "Biscoitos", "descricao": "Crocante por fora, macio por dentro, com gotas generosas de chocolate.", "preco": 49.90, "unidade": "kg", "foto": "/fotos/cookie.webp", "naVitrine": true, "esgotado": false, "destaque": true },
+  { "id": 2, "nome": "Gravatinha", "categoria": "Biscoitos", "descricao": "Biscoitinho amanteigado com goiabada e um toque de açúcar.", "preco": 55.90, "unidade": "kg", "foto": "/fotos/gravatinha.webp", "naVitrine": true, "esgotado": false, "destaque": false },
+  { "id": 3, "nome": "Donuts", "categoria": "Doces", "descricao": "Massa fofinha, cobertura de chocolate e granulado para adoçar o dia.", "preco": 51.90, "unidade": "kg", "foto": "/fotos/donuts.webp", "naVitrine": true, "esgotado": false, "destaque": true },
+  { "id": 4, "nome": "Pão francês", "categoria": "Pães", "descricao": "Casquinha dourada e miolo macio, perfeito para o café.", "preco": 18.90, "unidade": "kg", "foto": "/fotos/pao.webp", "naVitrine": true, "esgotado": false, "destaque": false },
+  { "id": 5, "nome": "Pão de queijo", "categoria": "Salgados", "descricao": "O clássico mineiro: quentinho, macio e cheio de sabor.", "preco": 44.90, "unidade": "kg", "foto": "/fotos/queijo.webp", "naVitrine": true, "esgotado": false, "destaque": false },
+  { "id": 6, "nome": "Coxinha", "categoria": "Salgados", "descricao": "Douradinha e crocante, com recheio de frango bem temperado.", "preco": 7.00, "unidade": "unidade", "foto": "/fotos/coxinha.webp", "naVitrine": true, "esgotado": false, "destaque": false },
+  { "id": 7, "nome": "Bolo de cenoura com chocolate", "categoria": "Bolos", "descricao": "Bolo de cenoura fofinho com uma camada caprichada de chocolate.", "preco": 32.00, "unidade": "unidade", "foto": "/fotos/bolo.webp", "naVitrine": true, "esgotado": false, "destaque": true },
+  { "id": 8, "nome": "Marmitex do dia", "categoria": "Restaurante", "descricao": "Comida caseira feita com carinho. Consulte o prato de hoje pelo WhatsApp.", "preco": 22.00, "unidade": "unidade", "foto": "/fotos/marmitex.webp", "naVitrine": true, "esgotado": false, "destaque": false }
+]
