@@ -56,13 +56,16 @@ function ServiceCard({ product, fields, featured, ctaLabel, colors, onBook }: {
   colors: { primary: string; primaryText: string; accent: string; text: string; mutedText: string; border: string; surface: string }
   onBook: (product: Product) => void
 }) {
-  const details = fieldValue(product, fields).slice(0, 3)
-  const period = details.find(detail => /per[ií]odo|mensal|ciclo|frequ[eê]ncia|prazo/i.test(detail.label))
-  const meta = details.find(detail => detail !== period)
+  const allDetails = fieldValue(product, fields)
+  const period = allDetails.find(detail => /per[ií]odo|mensal|ciclo|frequ[eê]ncia|prazo/i.test(detail.label))
+  const badge = typeof product.atributos.badge === 'string' ? product.atributos.badge : featured ? 'Destaque' : product.categoria
+  const meta = typeof product.atributos.meta === 'string' ? product.atributos.meta : ''
+  const actionLabel = typeof product.atributos.ctaLabel === 'string' ? product.atributos.ctaLabel : ctaLabel
+  const details = allDetails.filter(detail => detail !== period && !/etiqueta|badge|selo|bot[aã]o|cta/i.test(detail.label)).slice(0, 3)
   return <article className="group flex h-full min-w-0 flex-col rounded-[19px] border p-5 shadow-[0_8px_24px_#17223808] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_34px_#17223812] sm:p-6" style={{ backgroundColor: colors.surface, borderColor: featured ? colors.primary : colors.border, borderWidth: featured ? 2 : 1 }}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-      <span className="rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide uppercase" style={{ backgroundColor: featured ? colors.primary : `${colors.primary}10`, color: featured ? colors.primaryText : colors.primary }}>{featured ? 'Destaque' : product.categoria}</span>
-      {meta && <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: colors.accent }}><Icon name="clock" className="size-4" />{meta.value === 'Sim' ? meta.label : meta.value}</span>}
+      <span className="rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide uppercase" style={{ backgroundColor: featured ? colors.primary : `${colors.primary}10`, color: featured ? colors.primaryText : colors.primary }}>{badge}</span>
+      {meta && <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: colors.accent }}><Icon name="clock" className="size-4" />{meta}</span>}
     </div>
     <h3 className="font-display text-[25px] font-semibold leading-tight tracking-tight" style={{ color: colors.text }}>{product.nome}</h3>
     <p className="mt-2 min-h-[42px] text-sm leading-relaxed" style={{ color: colors.mutedText }}>{product.descricao || 'Converse com nossa equipe para conhecer os detalhes deste serviço.'}</p>
@@ -74,8 +77,8 @@ function ServiceCard({ product, fields, featured, ctaLabel, colors, onBook }: {
       {details.map(detail => <Feature key={detail.label} label={detail.label} value={detail.value} accent={colors.accent} mutedText={colors.mutedText} />)}
     </ul>}
     {details.length === 0 && <div className="my-5 flex-1" />}
-    <button type="button" disabled={product.esgotado} onClick={() => onBook(product)} className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" style={{ backgroundColor: featured ? colors.primary : `${colors.primary}08`, color: featured ? colors.primaryText : colors.text, border: featured ? 'none' : `1px solid ${colors.border}` }}>
-      <Icon name="plus" className="size-4" />{product.esgotado ? 'Indisponível no momento' : ctaLabel}
+      <button type="button" disabled={product.esgotado} onClick={() => onBook(product)} className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" style={{ backgroundColor: featured ? colors.primary : `${colors.primary}08`, color: featured ? colors.primaryText : colors.text, border: featured ? 'none' : `1px solid ${colors.border}` }}>
+      <Icon name="plus" className="size-4" />{product.esgotado ? 'Indisponível no momento' : actionLabel}
     </button>
   </article>
 }
