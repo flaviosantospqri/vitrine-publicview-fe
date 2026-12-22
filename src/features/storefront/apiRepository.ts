@@ -53,7 +53,7 @@ export async function saveTenantStore(tenantId: string, previous: ReturnType<typ
     if (typeof product.id === 'string' && prevById.has(product.id)) await apiRequest(`/tenants/${tenantId}/admin/products/${encodeURIComponent(product.id)}`, { method: 'PATCH', body: JSON.stringify(payload) })
     else await apiRequest(`/tenants/${tenantId}/admin/products`, { method: 'POST', body: JSON.stringify(payload) })
   }
-  if (JSON.stringify(previous.config) !== JSON.stringify(next.config) || JSON.stringify(previous.theme) !== JSON.stringify(next.theme) || JSON.stringify(previous.banners) !== JSON.stringify(next.banners)) await apiRequest(`/tenants/${tenantId}/admin/configuration`, { method: 'PATCH', body: JSON.stringify({ settings: next.config, theme: next.theme ?? {}, banners: next.banners ?? [] }) })
+  if (JSON.stringify(previous.config) !== JSON.stringify(next.config) || JSON.stringify(previous.template) !== JSON.stringify(next.template) || JSON.stringify(previous.theme) !== JSON.stringify(next.theme) || JSON.stringify(previous.banners) !== JSON.stringify(next.banners)) await apiRequest(`/tenants/${tenantId}/admin/configuration`, { method: 'PATCH', body: JSON.stringify({ settings: { ...next.config, templateSnapshot: next.template ?? {} }, theme: next.theme ?? {}, banners: next.banners ?? [] }) })
   return tenantAdminContext(tenantId)
 }
 
