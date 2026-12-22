@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Brand, DemoBadge, Icon, Modal, Photo, btn, field, outline, primary, wrap } from '../../shared/ui/Interface'
 import { amount, brl, categories, cents, fllatechWhatsApp, isOpen, step, wa, type OrderLine, type Product, type Settings, type Store, type TemplateField } from './model'
 import { storefrontPreset } from './visualPresets'
-import AutomotiveShowroom from './AutomotiveShowroom'
+import AutomotiveShowroom, { automotiveThemeStyle } from './AutomotiveShowroom'
 
 const searchKey = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 let nextLine = 0
@@ -202,8 +202,8 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
         : 'linear-gradient(115deg, var(--store-secondary), color-mix(in srgb, var(--store-secondary) 72%, var(--store-primary)))'
   const featuredTitle = preset.id === 'automotive' ? 'Destaques da coleção' : preset.id === 'services' ? 'Serviços em destaque' : preset.id === 'beauty' ? 'Escolhas da comunidade' : preset.id === 'bakery' ? 'Favoritos da casa' : 'Destaques'
   const catalogEyebrow = preset.id === 'automotive' ? 'SELEÇÃO EXCLUSIVA' : preset.id === 'services' ? 'ENCONTRE SEU PRÓXIMO PASSO' : preset.id === 'beauty' ? 'DESCUBRA A COLEÇÃO' : preset.id === 'bakery' ? 'FEITOS PARA VOCÊ' : 'EXPLORE'
-  if (preset.id === 'automotive') return <div className="auto-showroom">
-    <AutomotiveShowroom storeName={storeName} storePath={storePath} products={visible} fields={templateFields} banner={banner} presentation={presentation} onSelect={selectProduct} />
+  if (preset.id === 'automotive') return <div className="auto-showroom" style={automotiveThemeStyle(store.theme)}>
+    <AutomotiveShowroom storeName={storeName} storePath={storePath} products={visible} fields={templateFields} banner={banner} presentation={presentation} theme={store.theme} onSelect={selectProduct} />
     {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={false} fields={templateFields} segment={segment} close={() => setSelected(null)} add={() => undefined} />}
   </div>
   return <div className="storefront-theme min-h-screen" data-segment={segment} data-visual-preset={preset.id} style={{ backgroundColor, color: backgroundTextColor, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor), '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': `color-mix(in srgb, ${backgroundColor} 88%, ${surfaceColor})`, '--color-salvia-forte': `color-mix(in srgb, ${surfaceColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 68%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${textColor} 18%, ${surfaceColor})` } as React.CSSProperties}>

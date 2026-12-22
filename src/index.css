@@ -80,13 +80,14 @@
 .auto-showroom { font-family: 'Raleway', sans-serif; }
 .font-auto-label { font-family: 'Raleway', sans-serif; }
 .font-auto-mono { font-family: 'Spline Sans Mono', monospace; }
-.auto-vehicle-card { background: #181b22; border-color: #2b303c; color: #f4f4f5; box-shadow: 0 10px 30px #00000018; }
-.auto-vehicle-card:hover { border-color: #d4af37; }
-.auto-showroom dialog { border: 1px solid #2b303c; background: #0f1115; color: #f4f4f5; }
-.auto-showroom dialog>div:first-child { border-color: #2b303c; background: #181b22; }
-.auto-showroom dialog>div:first-child button { background: #222631; color: #f4f4f5; }
-.auto-showroom dialog .bg-vinho { background: #d4af37 !important; color: #121212 !important; }
-.auto-showroom dialog .text-vinho { color: #d4af37 !important; }
+.auto-vehicle-card { box-shadow: 0 10px 30px #00000018; }
+.auto-vehicle-card:hover { border-color: var(--auto-accent); }
+.auto-showroom .auto-inquire:hover { border-color: var(--auto-accent) !important; color: var(--auto-accent) !important; }
+.auto-showroom dialog { border: 1px solid var(--auto-border); background: var(--auto-background); color: var(--auto-text); }
+.auto-showroom dialog>div:first-child { border-color: var(--auto-border); background: var(--auto-surface); }
+.auto-showroom dialog>div:first-child button { background: var(--auto-muted); color: var(--auto-text); }
+.auto-showroom dialog .bg-vinho { background: var(--auto-primary) !important; color: var(--auto-primary-text) !important; }
+.auto-showroom dialog .text-vinho { color: var(--auto-accent) !important; }
 
 @layer base {
   html {
