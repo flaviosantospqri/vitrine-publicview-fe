@@ -149,7 +149,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const layout = String(presentation.layout || (preset.id === 'services' ? 'services' : preset.id === 'beauty' ? 'gallery' : 'catalog'))
   const itemPlural = String(presentation.itemPlural || preset.itemPlural)
   const catalogTitle = String(presentation.catalogTitle || preset.catalogTitle)
-  const ctaLabel = String(presentation.ctaLabel || preset.ctaLabel)
+  const ctaLabel = String(presentation.ctaLabel || (preset.id === 'automotive' ? 'Inquire Now' : preset.ctaLabel))
   const ctaMode = String(presentation.ctaMode || 'whatsapp')
   const sections = Array.isArray(presentation.sections) ? [...new Set(['featured', ...(presentation.sections as string[])])] : ['featured', 'catalog', 'contact']
   const templateFields = store.template?.fields || []
@@ -203,7 +203,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const featuredTitle = preset.id === 'automotive' ? 'Destaques da coleção' : preset.id === 'services' ? 'Serviços em destaque' : preset.id === 'beauty' ? 'Escolhas da comunidade' : preset.id === 'bakery' ? 'Favoritos da casa' : 'Destaques'
   const catalogEyebrow = preset.id === 'automotive' ? 'SELEÇÃO EXCLUSIVA' : preset.id === 'services' ? 'ENCONTRE SEU PRÓXIMO PASSO' : preset.id === 'beauty' ? 'DESCUBRA A COLEÇÃO' : preset.id === 'bakery' ? 'FEITOS PARA VOCÊ' : 'EXPLORE'
   if (preset.id === 'automotive') return <div className="auto-showroom">
-    <AutomotiveShowroom storeName={storeName} storePath={storePath} products={visible} fields={templateFields} banner={banner} onSelect={selectProduct} />
+    <AutomotiveShowroom storeName={storeName} storePath={storePath} products={visible} fields={templateFields} banner={banner} presentation={presentation} onSelect={selectProduct} />
     {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={false} fields={templateFields} segment={segment} close={() => setSelected(null)} add={() => undefined} />}
   </div>
   return <div className="storefront-theme min-h-screen" data-segment={segment} data-visual-preset={preset.id} style={{ backgroundColor, color: backgroundTextColor, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor), '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': `color-mix(in srgb, ${backgroundColor} 88%, ${surfaceColor})`, '--color-salvia-forte': `color-mix(in srgb, ${surfaceColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 68%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${textColor} 18%, ${surfaceColor})` } as React.CSSProperties}>

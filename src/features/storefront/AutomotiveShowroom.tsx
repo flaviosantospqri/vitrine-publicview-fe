@@ -27,7 +27,7 @@ function itemAttributes(product: Product, fields: TemplateField[]) {
   return entries.slice(0, 4)
 }
 
-function VehicleCard({ product, position, fields, onShortlist }: { product: Product; position: number; fields: TemplateField[]; onShortlist: (product: Product) => void }) {
+function VehicleCard({ product, position, fields, onShortlist, ctaLabel }: { product: Product; position: number; fields: TemplateField[]; onShortlist: (product: Product) => void; ctaLabel: string }) {
   const specs = itemAttributes(product, fields)
   const badge = product.destaque ? 'FEATURED' : position === 1 ? 'LIMITED' : position === 2 ? 'COLLECTOR' : 'SELECTED'
   return <article className="auto-vehicle-card group flex h-full flex-col overflow-hidden rounded-[18px] border transition-colors duration-150">
@@ -41,19 +41,25 @@ function VehicleCard({ product, position, fields, onShortlist }: { product: Prod
       {specs.length > 0 && <div className="mb-5 grid grid-cols-2 gap-2">
         {specs.map(([label, value]) => <div key={label} className="flex min-h-[54px] flex-col justify-center gap-1 rounded-lg border px-2.5 py-2" style={{ background: colors.muted, borderColor: colors.border }}><span className="font-auto-label text-[11px] font-semibold uppercase tracking-wide" style={{ color: colors.secondaryText }}>{label}</span><span className="font-auto-mono text-xs font-medium tabular-nums" style={{ color: colors.text }}>{value}</span></div>)}
       </div>}
-      <button type="button" onClick={() => onShortlist(product)} className="mt-auto inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors hover:border-[#d4af37] hover:text-[#d4af37]" style={{ background: colors.muted, borderColor: colors.border, color: colors.text }}><Icon name="plus" className="size-4" /> Inquire Now</button>
+      <button type="button" onClick={() => onShortlist(product)} className="mt-auto inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors hover:border-[#d4af37] hover:text-[#d4af37]" style={{ background: colors.muted, borderColor: colors.border, color: colors.text }}><Icon name="plus" className="size-4" /> {ctaLabel}</button>
     </div>
   </article>
 }
 
-export default function AutomotiveShowroom({ storeName, storePath, products, fields, banner, onSelect }: { storeName: string; storePath: string; products: Product[]; fields: TemplateField[]; banner?: StoreBanner; onSelect: (product: Product) => void }) {
+export default function AutomotiveShowroom({ storeName, storePath, products, fields, banner, presentation, onSelect }: { storeName: string; storePath: string; products: Product[]; fields: TemplateField[]; banner?: StoreBanner; presentation: Record<string, unknown>; onSelect: (product: Product) => void }) {
   const [shortlist, setShortlist] = useState<Product[]>([])
   const [showShortlist, setShowShortlist] = useState(false)
   function addToShortlist(product: Product) {
     setShortlist(current => current.some(item => item.id === product.id) ? current : [...current, product])
   }
-  const heroTitle = 'Curated Grand Tourers'
-  const heroSubtitle = 'Hand-selected flagship coupes and performance SUVs with full provenance, telemetry certification, and private concierge delivery.'
+  const configured = (key: string, fallback: string) => typeof presentation[key] === 'string' && (presentation[key] as string).trim() ? (presentation[key] as string).trim() : fallback
+  const heroTitle = configured('heroTitle', banner?.title?.trim() || 'Curated Grand Tourers')
+  const heroSubtitle = configured('heroSubtitle', banner?.subtitle?.trim() || 'Hand-selected flagship coupes and performance SUVs with full provenance, telemetry certification, and private concierge delivery.')
+  const inventoryTitle = configured('catalogTitle', 'Featured Vehicles')
+  const inventorySubtitle = configured('catalogSubtitle', 'Inspected 180-point collector inventory ready for immediate allocation.')
+  const inventoryButton = configured('heroCtaLabel', 'Explore Inventory')
+  const headerButton = configured('headerCtaLabel', 'Private Viewing')
+  const inquireButton = configured('ctaLabel', 'Inquire Now')
   return <div className="auto-showroom min-h-screen" style={{ background: colors.background, color: colors.text }}>
     <header className="sticky top-0 z-30 border-b" style={{ background: colors.background, borderColor: colors.border }}>
       <div className={`${wrap} flex min-h-[72px] items-center justify-between gap-4 py-3`}>
@@ -62,7 +68,7 @@ export default function AutomotiveShowroom({ storeName, storePath, products, fie
           <span className="min-w-0"><span className="block truncate font-display text-xl font-semibold leading-tight sm:text-2xl">{storeName}</span><span className="font-auto-label block text-[11px] font-semibold uppercase tracking-[.14em]" style={{ color: colors.secondaryText }}>DIGITAL SHOWROOM</span></span>
         </a>
         <div className="hidden items-center gap-2 text-sm" style={{ color: colors.secondaryText }}><Icon name="grid" className="size-4" /><span>Private Automotive Collection</span></div>
-        <a href="#inventory" className="rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors hover:border-[#d4af37]" style={{ background: colors.card, borderColor: colors.border, color: colors.text }}>Private Viewing</a>
+        <a href="#inventory" className="rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors hover:border-[#d4af37]" style={{ background: colors.card, borderColor: colors.border, color: colors.text }}>{headerButton}</a>
       </div>
     </header>
 
@@ -74,7 +80,7 @@ export default function AutomotiveShowroom({ storeName, storePath, products, fie
           <p className="mb-5 flex items-center gap-3 font-auto-label text-xs font-semibold uppercase tracking-[.14em]" style={{ color: colors.gold }}><span className="h-px w-7" style={{ background: colors.gold }} />{storeName}</p>
           <h1 className="font-display text-[32px] font-bold leading-[1.12] tracking-[-.02em] sm:text-[52px]">{heroTitle === 'Curated Grand Tourers' ? <>Curated<br /><span className="font-semibold italic">Grand Tourers</span></> : heroTitle}</h1>
           <p className="mt-5 max-w-[440px] text-[15px] leading-[1.55] sm:text-base" style={{ color: colors.secondaryText }}>{heroSubtitle}</p>
-          <a href="#inventory" className="mt-6 inline-flex min-h-11 items-center justify-center gap-3 rounded-xl px-5 text-sm font-semibold transition-opacity hover:opacity-90" style={{ background: colors.gold, color: '#121212' }}>Explore Inventory <Icon name="down" className="size-4" /></a>
+          <a href="#inventory" className="mt-6 inline-flex min-h-11 items-center justify-center gap-3 rounded-xl px-5 text-sm font-semibold transition-opacity hover:opacity-90" style={{ background: colors.gold, color: '#121212' }}>{inventoryButton} <Icon name="down" className="size-4" /></a>
         </div>
       </div>
     </section>
@@ -82,10 +88,10 @@ export default function AutomotiveShowroom({ storeName, storePath, products, fie
     <main id="inventory" className={`${wrap} flex flex-col gap-9 py-12 sm:gap-10 sm:py-14`}>
       <header className="flex flex-col items-center gap-2 text-center">
         <div className="mb-1 flex items-center gap-4" style={{ color: colors.gold }}><span className="h-px w-8" style={{ background: colors.border }} /><Icon name="grid" className="size-5" /><span className="h-px w-8" style={{ background: colors.border }} /></div>
-        <h2 className="font-display text-[28px] font-semibold leading-tight sm:text-4xl">Featured Vehicles</h2>
-        <p className="max-w-md text-sm leading-relaxed sm:text-[15px]" style={{ color: colors.secondaryText }}>Inspected 180-point collector inventory ready for immediate allocation.</p>
+        <h2 className="font-display text-[28px] font-semibold leading-tight sm:text-4xl">{inventoryTitle}</h2>
+        <p className="max-w-md text-sm leading-relaxed sm:text-[15px]" style={{ color: colors.secondaryText }}>{inventorySubtitle}</p>
       </header>
-      {products.length ? <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-6">{products.map((product, index) => <VehicleCard key={product.id} product={product} position={index} fields={fields} onShortlist={addToShortlist} />)}</div> : <div className="rounded-[18px] border p-8 text-center" style={{ borderColor: colors.border, background: colors.card }}><h3 className="font-display text-2xl">A new collection is being prepared</h3><p className="mt-2 text-sm" style={{ color: colors.secondaryText }}>Check back soon to explore the latest arrivals from {storeName}.</p></div>}
+      {products.length ? <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-6">{products.map((product, index) => <VehicleCard key={product.id} product={product} position={index} fields={fields} onShortlist={addToShortlist} ctaLabel={inquireButton} />)}</div> : <div className="rounded-[18px] border p-8 text-center" style={{ borderColor: colors.border, background: colors.card }}><h3 className="font-display text-2xl">A new collection is being prepared</h3><p className="mt-2 text-sm" style={{ color: colors.secondaryText }}>Check back soon to explore the latest arrivals from {storeName}.</p></div>}
     </main>
 
     <button type="button" onClick={() => setShowShortlist(true)} className="fixed right-5 bottom-5 z-20 inline-flex min-h-12 items-center gap-2 rounded-full border px-4 text-sm font-semibold shadow-xl sm:right-7 sm:bottom-6" style={{ background: colors.background, borderColor: colors.gold, color: colors.text }}><Icon name="bag" className="size-4" /> Shortlist <span className="grid size-6 place-items-center rounded-full text-xs font-bold" style={{ background: colors.gold, color: '#121212' }}>{shortlist.length}</span></button>
