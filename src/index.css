@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap');
+@import 'react-day-picker/style.css';
 @import 'tailwindcss';
 
 @theme {
@@ -16,6 +17,46 @@
   --color-papel: #fffdf7;
   --color-forno: #1b261c;
 }
+
+.field-select-trigger,.field-date-trigger{display:flex;min-height:44px;width:100%;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--color-linha);border-radius:12px;background:var(--color-papel);padding:0 14px;color:var(--color-tinta);text-align:left;transition:border-color .18s,box-shadow .18s,background .18s}
+.field-select-trigger:hover,.field-date-trigger:hover{border-color:color-mix(in srgb,var(--color-casca) 45%,var(--color-linha));background:color-mix(in srgb,var(--color-papel) 90%,var(--color-salvia))}
+.field-select-trigger:focus-visible,.field-date-trigger:focus-visible{outline:0;border-color:var(--color-vinho);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-vinho) 16%,transparent)}
+.field-select-trigger:disabled,.field-date-trigger:disabled{cursor:not-allowed;opacity:.6}
+.field-select-icon,.field-date-icon{display:grid;place-items:center;color:var(--color-casca)}
+.field-select-content{z-index:100;max-height:var(--radix-select-content-available-height);min-width:var(--radix-select-trigger-width);overflow:hidden;border:1px solid var(--color-linha);border-radius:14px;background:var(--color-papel);padding:5px;box-shadow:0 18px 45px #17212b1c;animation:field-pop .14s ease-out}
+.field-select-viewport{max-height:280px;overflow:auto}
+.field-select-item{position:relative;display:flex;min-height:40px;align-items:center;justify-content:space-between;gap:20px;border-radius:9px;padding:0 34px 0 11px;font-size:14px;outline:none;cursor:pointer}
+.field-select-item[data-highlighted]{background:color-mix(in srgb,var(--color-salvia) 75%,var(--color-papel));color:var(--color-tinta)}
+.field-select-item[data-state=checked]{font-weight:800;color:var(--color-vinho)}
+.field-select-item[data-disabled]{pointer-events:none;opacity:.45}
+.field-select-check{position:absolute;right:11px;display:grid;place-items:center;color:var(--color-vinho)}
+.field-date-placeholder{color:color-mix(in srgb,var(--color-casca) 68%,var(--color-papel))}
+.field-date-popover{z-index:110;border:1px solid var(--color-linha);border-radius:16px;background:var(--color-papel);padding:12px;box-shadow:0 18px 50px #17212b20;animation:field-pop .14s ease-out}
+.vitrine-calendar{--rdp-accent-color:var(--color-vinho);--rdp-accent-background-color:color-mix(in srgb,var(--color-vinho) 12%,var(--color-papel));--rdp-day-height:38px;--rdp-day-width:38px;--rdp-day_button-height:36px;--rdp-day_button-width:36px;margin:0;color:var(--color-tinta);font-family:var(--font-sans)}
+.vitrine-calendar .rdp-month_caption{height:42px;font-weight:800;text-transform:capitalize}
+.vitrine-calendar .rdp-nav button{border:1px solid var(--color-linha);border-radius:9px;background:var(--color-papel);color:var(--color-tinta)}
+.vitrine-calendar .rdp-weekday{color:var(--color-casca);font-size:11px;font-weight:700;text-transform:uppercase}
+.vitrine-calendar .rdp-day_button{border-radius:10px;font-size:13px;transition:background .15s,color .15s}
+.vitrine-calendar .rdp-day_button:hover{background:var(--color-salvia)}
+.vitrine-calendar .rdp-selected .rdp-day_button{background:var(--color-vinho);color:var(--store-primary-text,#fff);font-weight:800}
+.vitrine-calendar .rdp-today:not(.rdp-selected) .rdp-day_button{border:1px solid var(--color-vinho);font-weight:800}
+.image-dropzone{position:relative;min-width:0}
+.image-dropzone.is-dragging .image-dropzone-empty,.image-dropzone.is-dragging .image-dropzone-preview{border-color:var(--color-vinho);background:color-mix(in srgb,var(--color-vinho) 6%,var(--color-papel));box-shadow:0 0 0 4px color-mix(in srgb,var(--color-vinho) 12%,transparent)}
+.image-dropzone-input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.image-dropzone-empty,.image-dropzone-preview{display:flex;min-height:118px;width:100%;align-items:center;gap:14px;overflow:hidden;border:1px dashed color-mix(in srgb,var(--color-casca) 35%,var(--color-linha));border-radius:14px;background:color-mix(in srgb,var(--color-papel) 86%,var(--color-salvia));padding:16px;text-align:left;transition:border-color .18s,background .18s,box-shadow .18s}
+.image-dropzone-empty{cursor:pointer}
+.image-dropzone-empty:hover{border-color:var(--color-vinho);background:var(--color-papel)}
+.image-dropzone-empty:disabled{cursor:not-allowed;opacity:.6}
+.image-dropzone-symbol{display:grid;size:48px;min-width:48px;height:48px;place-items:center;border:1px solid color-mix(in srgb,var(--color-vinho) 15%,var(--color-linha));border-radius:14px;background:var(--color-papel);color:var(--color-vinho)}
+.image-dropzone-copy{display:grid;gap:3px}.image-dropzone-copy strong{font-size:13px}.image-dropzone-copy small{font-size:11px;font-weight:500;color:var(--color-casca)}
+.image-dropzone-preview{position:relative;justify-content:center;padding:8px;border-style:solid}
+.image-dropzone-preview>img{max-height:155px;max-width:100%;object-fit:contain;border-radius:8px}
+.image-dropzone-overlay{position:absolute;inset:auto 12px 12px;display:flex;justify-content:center;gap:8px;opacity:0;transition:opacity .16s}
+.image-dropzone-preview:hover .image-dropzone-overlay,.image-dropzone-preview:focus-within .image-dropzone-overlay{opacity:1}
+.image-dropzone-overlay button{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff80;border-radius:9px;background:#17212bd9;padding:8px 11px;color:#fff;font-size:12px;font-weight:800;backdrop-filter:blur(8px)}
+.image-dropzone-overlay button:disabled{opacity:.55;cursor:wait}
+.image-dropzone-compact .image-dropzone-empty{min-height:84px;flex-direction:column;justify-content:center;gap:7px;padding:10px;text-align:center}.image-dropzone-compact .image-dropzone-symbol{width:38px;min-width:38px;height:38px}.image-dropzone-compact .image-dropzone-copy small:last-child{display:none}
+@keyframes field-pop{from{opacity:0;transform:translateY(3px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 
 .storefront-theme .bg-vinho { background-color: var(--store-primary, #762b38) !important; }
 .storefront-theme .text-vinho { color: var(--store-primary, #762b38) !important; }
