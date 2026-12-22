@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Brand, Icon, Modal, Photo, field, outline, primary, wrap } from '../../shared/ui/Interface'
-import { ImageDropzone } from '../../shared/ui/Fields'
+import { ImageDropzone, SelectField } from '../../shared/ui/Fields'
 import { brl, type Product, type Settings, type Store, type StoreTemplateDefinition } from '../storefront/model'
 import { uploadTenantAsset } from '../storefront/apiRepository'
 
