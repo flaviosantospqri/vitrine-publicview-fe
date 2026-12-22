@@ -38,6 +38,14 @@ export default function App() {
   const [identityName, setIdentityName] = useState('')
 
   useEffect(() => {
+    if (route.page === 'storefront' || route.page === 'store-admin') {
+      const name = store.tenantName?.trim()
+      document.title = name ? `${name} | Cardápio digital` : 'Vitrine | Cardápio digital'
+    } else if (route.page === 'invitation') document.title = 'Ative seu acesso | Vitrine'
+    else document.title = 'Página não encontrada | Vitrine'
+  }, [route.page, store.tenantName])
+
+  useEffect(() => {
     let active = true
     if (route.page === 'storefront') {
       setPublicError('')
