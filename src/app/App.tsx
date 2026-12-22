@@ -7,7 +7,7 @@ import { acceptInvitation, captureStoreEvent, currentIdentity, loadPublicStore, 
 import { resolveRoute } from './resolveRoute'
 import { field, primary, wrap } from '../shared/ui/Interface'
 
-const emptyStore: Store = { produtos: [], config: { abertura: '', fechamento: '', entrega: 0, whatsapp: '' }, theme: { primaryColor: '#762b38' }, banners: [] }
+const emptyStore: Store = { produtos: [], config: { abertura: '', fechamento: '', entrega: 0, whatsapp: '' }, theme: { primaryColor: '#762b38', secondaryColor: '#293628', accentColor: '#f3cfb1' }, banners: [] }
 type AdminState = 'loading' | 'signed-out' | 'ready' | 'denied'
 
 function cachedStore(slug: string): Store | null {

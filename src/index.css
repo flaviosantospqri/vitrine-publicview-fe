@@ -20,6 +20,12 @@
 .storefront-theme .bg-vinho { background-color: var(--store-primary, #762b38) !important; }
 .storefront-theme .text-vinho { color: var(--store-primary, #762b38) !important; }
 .storefront-theme .border-vinho { border-color: var(--store-primary, #762b38) !important; }
+.storefront-theme .bg-cafe { background-color: var(--store-secondary, #293628) !important; }
+.storefront-theme .text-cafe { color: var(--store-secondary, #293628) !important; }
+.storefront-theme .border-cafe { border-color: var(--store-secondary, #293628) !important; }
+.storefront-theme .bg-ouro { background-color: var(--store-accent, #f3cfb1) !important; }
+.storefront-theme .text-ouro { color: var(--store-accent, #f3cfb1) !important; }
+.storefront-theme .border-ouro { border-color: var(--store-accent, #f3cfb1) !important; }
 
 @layer base {
   html {

@@ -34,6 +34,8 @@ function ProductEditor({ initial, categories, fields, close, commit }: { initial
 function ConfigEditor({ store, commit }: { store: Store; commit: (store: Store) => Promise<boolean> }) {
   const [config, setConfig] = useState<Settings>(store.config)
   const [color, setColor] = useState(store.theme?.primaryColor || '#762b38')
+  const [secondaryColor, setSecondaryColor] = useState(store.theme?.secondaryColor || '#293628')
+  const [accentColor, setAccentColor] = useState(store.theme?.accentColor || '#f3cfb1')
   const [bannerUrl, setBannerUrl] = useState(store.banners?.[0]?.imageUrl || '')
   const [bannerTitle, setBannerTitle] = useState(store.banners?.[0]?.title || '')
   const [bannerSubtitle, setBannerSubtitle] = useState(store.banners?.[0]?.subtitle || '')
@@ -44,7 +46,7 @@ function ConfigEditor({ store, commit }: { store: Store; commit: (store: Store) 
     if (config.abertura && config.abertura === config.fechamento) { setError('Os horários de abertura e fechamento devem ser diferentes.'); return }
     setBusy(true)
     try {
-      const next = { ...store, config, theme: { primaryColor: color }, banners: bannerUrl.trim() ? [{ imageUrl: bannerUrl.trim(), title: bannerTitle.trim(), subtitle: bannerSubtitle.trim() }] : [] }
+      const next = { ...store, config, theme: { primaryColor: color, secondaryColor, accentColor }, banners: bannerUrl.trim() ? [{ imageUrl: bannerUrl.trim(), title: bannerTitle.trim(), subtitle: bannerSubtitle.trim() }] : [] }
       if (!await commit(next)) setError('Não foi possível salvar as configurações.')
     } finally { setBusy(false) }
   }
@@ -54,7 +56,7 @@ function ConfigEditor({ store, commit }: { store: Store; commit: (store: Store) 
     {store.segment === 'padaria' && <><div className="grid grid-cols-2 gap-3"><label className="grid min-w-0 gap-1 font-bold">Abertura<input type="time" className={field} value={config.abertura} onChange={event => setConfig({ ...config, abertura: event.target.value })} /></label><label className="grid min-w-0 gap-1 font-bold">Fechamento<input type="time" className={field} value={config.fechamento} onChange={event => setConfig({ ...config, fechamento: event.target.value })} /></label></div>
     <label className="grid gap-1 font-bold">Taxa de entrega (R$)<input className={field} type="number" min="0" max="9999" step="0.01" value={config.entrega} onChange={event => setConfig({ ...config, entrega: Number(event.target.value) })} /></label></>}
     <label className="grid gap-1 font-bold">WhatsApp de contato<input className={field} inputMode="tel" value={config.whatsapp || ''} onChange={event => setConfig({ ...config, whatsapp: event.target.value })} placeholder="5532999999999" /></label>
-    <label className="grid gap-1 font-bold">Cor principal<input className={`${field} h-14`} type="color" value={color} onChange={event => setColor(event.target.value)} /></label>
+    <div className="grid grid-cols-3 gap-3"><label className="grid gap-1 font-bold">Cor primária<input className={`${field} h-14`} type="color" value={color} onChange={event => setColor(event.target.value)} /></label><label className="grid gap-1 font-bold">Cor secundária<input className={`${field} h-14`} type="color" value={secondaryColor} onChange={event => setSecondaryColor(event.target.value)} /></label><label className="grid gap-1 font-bold">Cor de destaque<input className={`${field} h-14`} type="color" value={accentColor} onChange={event => setAccentColor(event.target.value)} /></label></div>
     <div className="grid gap-3 rounded-lg border border-linha bg-white p-3"><h3 className="font-bold">Banner principal</h3><label className="grid gap-1 font-bold">URL da imagem<input className={field} type="url" value={bannerUrl} onChange={event => setBannerUrl(event.target.value)} placeholder="https://…" /></label><label className="grid gap-1 font-bold">Título<input className={field} maxLength={120} value={bannerTitle} onChange={event => setBannerTitle(event.target.value)} /></label><label className="grid gap-1 font-bold">Subtítulo<input className={field} maxLength={180} value={bannerSubtitle} onChange={event => setBannerSubtitle(event.target.value)} /></label></div>
     {error && <p role="alert" className="text-sm font-bold text-vinho">{error}</p>}
     <button disabled={busy} className={`${primary} justify-self-start disabled:opacity-60`}>{busy ? 'Salvando…' : 'Salvar configurações'}</button>

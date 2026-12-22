@@ -3,7 +3,7 @@ import demoProducts from './demo-products.json'
 export const categories = ['Pães', 'Biscoitos', 'Doces', 'Salgados', 'Bolos', 'Restaurante', 'Encomendas'] as const
 export const units = ['kg', 'unidade', 'pacote'] as const
 export type TemplateField = { key: string; label: string; type: 'text' | 'number' | 'select' | 'boolean'; required: boolean; options?: string[] }
-export type StoreTemplateDefinition = { categories: string[]; fields: TemplateField[]; theme?: { primaryColor?: string }; presentation: Record<string, unknown> }
+export type StoreTemplateDefinition = { categories: string[]; fields: TemplateField[]; theme?: { primaryColor?: string; secondaryColor?: string; accentColor?: string }; banners?: StoreBanner[]; presentation: Record<string, unknown> }
 export type Product = {
   id: string | number
   nome: string
@@ -19,13 +19,13 @@ export type Product = {
 }
 export type Settings = { abertura: string; fechamento: string; entrega: number; whatsapp?: string }
 export type StoreBanner = { imageUrl: string; title?: string; subtitle?: string }
-export type Store = { produtos: Product[]; config: Settings; tenantId?: string; tenantName?: string; tenantSlug?: string; segment?: string; template?: StoreTemplateDefinition; theme?: { primaryColor?: string }; banners?: StoreBanner[]; isDemo?: boolean }
+export type Store = { produtos: Product[]; config: Settings; tenantId?: string; tenantName?: string; tenantSlug?: string; segment?: string; template?: StoreTemplateDefinition; theme?: { primaryColor?: string; secondaryColor?: string; accentColor?: string }; banners?: StoreBanner[]; isDemo?: boolean }
 export type OrderLine = { key: number; product: Product; quantity: number; note: string }
 export const fllatechWhatsApp = '5532984453185'
 export const demo: Store = {
   produtos: demoProducts.map(product => ({ ...product, atributos: {} })) as Product[],
   config: { abertura: '06:00', fechamento: '20:00', entrega: 5, whatsapp: fllatechWhatsApp },
-  theme: { primaryColor: '#762b38' },
+  theme: { primaryColor: '#762b38', secondaryColor: '#293628', accentColor: '#f3cfb1' },
   banners: [{ imageUrl: '/fotos/vitrine.webp', title: 'Da vitrine da padaria', subtitle: 'direto no WhatsApp' }],
   isDemo: true,
 }

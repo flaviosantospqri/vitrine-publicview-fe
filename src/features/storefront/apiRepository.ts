@@ -32,7 +32,7 @@ function mapStore(source: ApiStore): Store {
     isDemo: false,
     produtos: source.products.map(mapProduct),
     config: { abertura: typeof settings.abertura === 'string' ? settings.abertura : '', fechamento: typeof settings.fechamento === 'string' ? settings.fechamento : '', entrega: typeof settings.entrega === 'number' ? settings.entrega : 0, whatsapp: typeof settings.whatsapp === 'string' ? settings.whatsapp : '' },
-    theme: { primaryColor: typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : '#762b38' },
+    theme: { primaryColor: typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : '#762b38', secondaryColor: typeof source.configuration?.theme?.secondaryColor === 'string' ? source.configuration.theme.secondaryColor : '#293628', accentColor: typeof source.configuration?.theme?.accentColor === 'string' ? source.configuration.theme.accentColor : '#f3cfb1' },
     template: (settings.templateSnapshot && typeof settings.templateSnapshot === 'object' ? settings.templateSnapshot : undefined) as Store['template'],
     banners: (source.configuration?.banners ?? []).filter((banner): banner is { imageUrl: string; title?: string; subtitle?: string } => typeof banner === 'object' && banner !== null && 'imageUrl' in banner && typeof banner.imageUrl === 'string'),
   }

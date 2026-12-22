@@ -173,7 +173,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const current = active.some(c => c === category) ? category : 'Todos'
   const filtered = visible.filter(p => (current === 'Todos' || p.categoria === current) && searchKey(p.nome).includes(searchKey(query)))
   const open = isOpen(config, now)
-  return <div className="storefront-theme" style={{ '--store-primary': store.theme?.primaryColor || '#762b38' } as React.CSSProperties}>
+  return <div className="storefront-theme" style={{ '--store-primary': store.theme?.primaryColor || '#762b38', '--store-secondary': store.theme?.secondaryColor || '#293628', '--store-accent': store.theme?.accentColor || '#f3cfb1' } as React.CSSProperties}>
     <header className="sticky top-0 z-30 border-b border-linha/70 bg-[#f8f7f0]/85 text-cafe shadow-[0_3px_18px_#1d281b0d] backdrop-blur-xl">
       <div className={`${wrap} flex min-h-[64px] items-center justify-between gap-1 max-sm:!px-3 sm:min-h-[68px] sm:gap-4`}>
         <Brand href={storePath} name={storeName} light />
