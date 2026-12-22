@@ -31,7 +31,7 @@ async function findAdminStore(slug: string) {
 export default function App() {
   const route = resolveRoute(window.location.pathname, window.location.search)
   const tenantSlug = 'tenantSlug' in route ? route.tenantSlug : ''
-  const [store, setStore] = useState<Store>(() => route.page === 'storefront' ? cachedStore(route.tenantSlug) ?? emptyStore : emptyStore)
+  const [store, setStore] = useState<Store>(() => route.page === 'storefront' || route.page === 'store-admin' ? cachedStore(route.tenantSlug) ?? emptyStore : emptyStore)
   const [publicLoading, setPublicLoading] = useState(() => route.page === 'storefront' && !cachedStore(route.tenantSlug))
   const [publicError, setPublicError] = useState('')
   const [adminState, setAdminState] = useState<AdminState>('loading')
@@ -76,7 +76,9 @@ export default function App() {
       findAdminStore(route.tenantSlug).then(result => {
         if (!active) return
         if (!result) { setAdminState('denied'); setAdminError('Sua conta não tem acesso a esta área.'); return }
-        setStore(result); setAdminState('ready')
+        setStore(result)
+        try { localStorage.setItem(`vitrine-public-store:${route.tenantSlug}`, JSON.stringify(result)) } catch { /* Keeps tenant branding available while the next admin session loads. */ }
+        setAdminState('ready')
       }).catch(() => { if (active) setAdminState('signed-out') })
     }
     return () => { active = false }
@@ -94,10 +96,12 @@ export default function App() {
         const next = await findAdminStore(adminSlug)
         if (!next) { await logout(); throw new Error('Esta conta não tem acesso a esta área.') }
         const identity = await currentIdentity()
-        setIdentityName(identity.name); setStore(next); setAdminError(''); setAdminState('ready')
+        setIdentityName(identity.name); setStore(next)
+        try { localStorage.setItem(`vitrine-public-store:${adminSlug}`, JSON.stringify(next)) } catch { /* Keeps tenant branding available while the next admin session loads. */ }
+        setAdminError(''); setAdminState('ready')
       } catch (error) { setAdminState('signed-out'); setAdminError(error instanceof Error ? error.message : 'Não foi possível entrar.') }
     }
-    async function signOut() { try { await logout() } finally { setAdminState('signed-out'); setStore(emptyStore) } }
+    async function signOut() { try { await logout() } finally { setAdminState('signed-out'); setStore(cachedStore(adminSlug) ?? emptyStore) } }
     async function save(next: Store) {
       if (!store.tenantId) return false
       try { setStore(await saveTenantStore(store.tenantId, store, next)); return true }
