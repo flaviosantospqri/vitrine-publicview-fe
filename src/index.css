@@ -90,6 +90,8 @@
 .auto-showroom dialog .text-vinho { color: var(--auto-accent) !important; }
 .automotive-footer { background: var(--auto-secondary) !important; color: var(--auto-secondary-text) !important; }
 .automotive-footer .text-ouro { color: var(--auto-accent) !important; }
+.services-footer { background: var(--store-secondary) !important; color: var(--store-secondary-text) !important; }
+.services-footer .text-ouro { color: var(--store-accent) !important; }
 
 @layer base {
   html {
