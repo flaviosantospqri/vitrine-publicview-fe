@@ -23,20 +23,20 @@ export function Icon({ name, className = '' }: { name: keyof typeof paths; class
 }
 
 export const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-extrabold'
-export const primary = `${btn} bg-vinho text-white hover:bg-[#853422]`
-export const outline = `${btn} border border-linha bg-white text-vinho hover:border-vinho`
-export const field = 'min-h-11 w-full rounded-lg border border-linha bg-white px-3 py-2 text-base text-tinta'
+export const primary = `${btn} bg-vinho text-white hover:opacity-90`
+export const outline = `${btn} border border-linha bg-papel text-vinho hover:border-vinho`
+export const field = 'min-h-11 w-full rounded-lg border border-linha bg-papel px-3 py-2 text-base text-tinta'
 export const wrap = 'mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12'
 
 export function Photo({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
   const [failed, setFailed] = useState('')
   return src && failed !== src
     ? <img src={src} alt={alt} onError={() => setFailed(src)} className={`block h-full w-full object-cover ${className}`} />
-    : <div role="img" aria-label={`Foto indisponível: ${alt}`} className="grid h-full w-full place-items-center bg-salvia-forte text-casca"><Icon name="wheat" className="size-10" /></div>
+    : <div role="img" aria-label={`Foto indisponível: ${alt}`} className="grid h-full w-full place-items-center bg-salvia-forte text-casca"><Icon name="grid" className="size-10" /></div>
 }
 
 export function Brand({ href = '/', name = 'Vitrine', light = false, descriptor = 'VITRINE DIGITAL', logoSrc = '/fotos/vitrine-mark.svg' }: { href?: string; name?: string; light?: boolean; descriptor?: string; logoSrc?: string }) {
-  return <a href={href} className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 text-left sm:gap-2.5 ${light ? 'text-cafe' : 'text-[#fff1d8]'}`} aria-label={`${name}, início`}>
+  return <a href={href} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-left sm:gap-2.5" style={{ color: light ? 'var(--color-tinta)' : 'var(--store-secondary-text, #fff1d8)' }} aria-label={`${name}, início`}>
     <img src={logoSrc} width="48" height="48" alt="" className="size-9 shrink-0 rounded-xl sm:size-12" />
     <span><span className="block font-display text-[16px] leading-tight sm:text-[23px]">{name}</span><span className={`hidden text-xs font-bold tracking-[.14em] sm:block ${light ? 'text-casca' : 'text-ouro'}`}>{descriptor}</span></span>
   </a>

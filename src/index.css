@@ -26,6 +26,9 @@
 .storefront-theme .bg-ouro { background-color: var(--store-accent, #f3cfb1) !important; }
 .storefront-theme .text-ouro { color: var(--store-accent, #f3cfb1) !important; }
 .storefront-theme .border-ouro { border-color: var(--store-accent, #f3cfb1) !important; }
+.storefront-theme .bg-vinho.text-white { color: var(--store-primary-text, #fff) !important; }
+.storefront-theme .bg-cafe.text-white { color: var(--store-secondary-text, #fff) !important; }
+.storefront-theme .bg-ouro.text-tinta { color: var(--store-accent-text, #292a21) !important; }
 
 @layer base {
   html {

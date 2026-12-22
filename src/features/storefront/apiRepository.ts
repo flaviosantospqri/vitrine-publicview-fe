@@ -8,7 +8,7 @@ type ApiStore = { id: string; slug: string; name: string; segment?: string; conf
 type ApiTenantContext = ApiStore & { status: string }
 
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${apiBase}/api/v1${path}`, { ...init, credentials: 'include', headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers } })
+  const response = await fetch(`${apiBase}/api/v1${path}`, { ...init, credentials: 'include', headers: { ...(init.body && !(init.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...init.headers } })
   const body = response.status === 204 ? null : await response.json().catch(() => null)
   if (!response.ok) {
     const message = typeof body?.message === 'string' ? body.message : Array.isArray(body?.message) ? body.message.join(' ') : `A API respondeu com erro (${response.status}).`
@@ -25,8 +25,12 @@ function mapProduct(product: ApiProduct): Product {
 function mapStore(source: ApiStore): Store {
   const settings = source.configuration?.settings ?? {}
   const segment = source.segment || 'padaria'
+  const storedPrimary = typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : undefined
   const storedSecondary = typeof source.configuration?.theme?.secondaryColor === 'string' ? source.configuration.theme.secondaryColor : undefined
+  const storedAccent = typeof source.configuration?.theme?.accentColor === 'string' ? source.configuration.theme.accentColor : undefined
+  const primaryColor = segment !== 'padaria' && (!storedPrimary || storedPrimary.toLowerCase() === '#762b38') ? '#34404a' : storedPrimary || '#762b38'
   const secondaryColor = segment !== 'padaria' && (!storedSecondary || storedSecondary.toLowerCase() === '#293628') ? '#34404a' : storedSecondary || '#293628'
+  const accentColor = segment !== 'padaria' && (!storedAccent || storedAccent.toLowerCase() === '#f3cfb1') ? '#d7a95b' : storedAccent || '#f3cfb1'
   return {
     tenantId: source.id,
     tenantName: source.name,
@@ -35,7 +39,7 @@ function mapStore(source: ApiStore): Store {
     isDemo: false,
     produtos: source.products.map(mapProduct),
     config: { abertura: typeof settings.abertura === 'string' ? settings.abertura : '', fechamento: typeof settings.fechamento === 'string' ? settings.fechamento : '', entrega: typeof settings.entrega === 'number' ? settings.entrega : 0, whatsapp: typeof settings.whatsapp === 'string' ? settings.whatsapp : '' },
-    theme: { primaryColor: typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : '#762b38', secondaryColor, accentColor: typeof source.configuration?.theme?.accentColor === 'string' ? source.configuration.theme.accentColor : '#f3cfb1' },
+    theme: { primaryColor, secondaryColor, accentColor, backgroundColor: typeof source.configuration?.theme?.backgroundColor === 'string' ? source.configuration.theme.backgroundColor : undefined, surfaceColor: typeof source.configuration?.theme?.surfaceColor === 'string' ? source.configuration.theme.surfaceColor : undefined, textColor: typeof source.configuration?.theme?.textColor === 'string' ? source.configuration.theme.textColor : undefined, logoUrl: typeof source.configuration?.theme?.logoUrl === 'string' ? source.configuration.theme.logoUrl : undefined, faviconUrl: typeof source.configuration?.theme?.faviconUrl === 'string' ? source.configuration.theme.faviconUrl : undefined },
     template: (settings.templateSnapshot && typeof settings.templateSnapshot === 'object' ? settings.templateSnapshot : undefined) as Store['template'],
     banners: (source.configuration?.banners ?? []).filter((banner): banner is { imageUrl: string; title?: string; subtitle?: string } => typeof banner === 'object' && banner !== null && 'imageUrl' in banner && typeof banner.imageUrl === 'string'),
   }
@@ -59,6 +63,12 @@ export async function saveTenantStore(tenantId: string, previous: ReturnType<typ
   }
   if (JSON.stringify(previous.config) !== JSON.stringify(next.config) || JSON.stringify(previous.template) !== JSON.stringify(next.template) || JSON.stringify(previous.theme) !== JSON.stringify(next.theme) || JSON.stringify(previous.banners) !== JSON.stringify(next.banners)) await apiRequest(`/tenants/${tenantId}/admin/configuration`, { method: 'PATCH', body: JSON.stringify({ settings: { ...next.config, templateSnapshot: next.template ?? {} }, theme: next.theme ?? {}, banners: next.banners ?? [] }) })
   return tenantAdminContext(tenantId)
+}
+
+export async function uploadTenantAsset(tenantId: string, file: File) {
+  const form = new FormData()
+  form.set('file', file)
+  return apiRequest<{ url: string }>(`/tenants/${encodeURIComponent(tenantId)}/admin/assets`, { method: 'POST', body: form })
 }
 
 export function captureStoreEvent(slug: string, type: 'page_view' | 'cta_click' | 'add_to_cart', productId?: string | number) {

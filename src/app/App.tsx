@@ -44,7 +44,9 @@ export default function App() {
       document.title = name ? `${name} | Vitrine digital` : 'Vitrine digital | Fllatech'
     } else if (route.page === 'invitation') document.title = 'Ative seu acesso | Vitrine'
     else document.title = 'Página não encontrada | Vitrine'
-  }, [route.page, store.tenantName])
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (icon) icon.href = (route.page === 'storefront' || route.page === 'store-admin') ? store.theme?.faviconUrl || (store.segment === 'padaria' ? '/fotos/padaria-modelo.svg' : '/fotos/vitrine-mark.svg') : '/fotos/vitrine-mark.svg'
+  }, [route.page, store.tenantName, store.theme?.faviconUrl, store.segment])
 
   useEffect(() => {
     let active = true

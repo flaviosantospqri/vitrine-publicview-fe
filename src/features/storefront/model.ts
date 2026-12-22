@@ -3,7 +3,8 @@ import demoProducts from './demo-products.json'
 export const categories = ['Pães', 'Biscoitos', 'Doces', 'Salgados', 'Bolos', 'Restaurante', 'Encomendas'] as const
 export const units = ['kg', 'unidade', 'pacote'] as const
 export type TemplateField = { key: string; label: string; type: 'text' | 'number' | 'select' | 'boolean'; required: boolean; options?: string[] }
-export type StoreTemplateDefinition = { categories: string[]; fields: TemplateField[]; theme?: { primaryColor?: string; secondaryColor?: string; accentColor?: string }; banners?: StoreBanner[]; presentation: Record<string, unknown> }
+export type StoreTheme = { primaryColor?: string; secondaryColor?: string; accentColor?: string; backgroundColor?: string; surfaceColor?: string; textColor?: string; logoUrl?: string; faviconUrl?: string }
+export type StoreTemplateDefinition = { categories: string[]; fields: TemplateField[]; theme?: StoreTheme; banners?: StoreBanner[]; presentation: Record<string, unknown> }
 export type Product = {
   id: string | number
   nome: string
@@ -19,7 +20,7 @@ export type Product = {
 }
 export type Settings = { abertura: string; fechamento: string; entrega: number; whatsapp?: string }
 export type StoreBanner = { imageUrl: string; title?: string; subtitle?: string }
-export type Store = { produtos: Product[]; config: Settings; tenantId?: string; tenantName?: string; tenantSlug?: string; segment?: string; template?: StoreTemplateDefinition; theme?: { primaryColor?: string; secondaryColor?: string; accentColor?: string }; banners?: StoreBanner[]; isDemo?: boolean }
+export type Store = { produtos: Product[]; config: Settings; tenantId?: string; tenantName?: string; tenantSlug?: string; segment?: string; template?: StoreTemplateDefinition; theme?: StoreTheme; banners?: StoreBanner[]; isDemo?: boolean }
 export type OrderLine = { key: number; product: Product; quantity: number; note: string }
 export const fllatechWhatsApp = '5532984453185'
 export const demo: Store = {
