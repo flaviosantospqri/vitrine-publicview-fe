@@ -54,7 +54,6 @@ function ServiceCard({ product, fields, featured, ctaLabel, colors, onSelect, on
   featured: boolean
   ctaLabel: string
   colors: { primary: string; primaryText: string; accent: string; text: string; mutedText: string; border: string; surface: string }
-  onSelect: (product: Product) => void
   onBook: (product: Product) => void
 }) {
   const details = fieldValue(product, fields).slice(0, 3)
@@ -65,9 +64,7 @@ function ServiceCard({ product, fields, featured, ctaLabel, colors, onSelect, on
       <span className="rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide uppercase" style={{ backgroundColor: featured ? colors.primary : `${colors.primary}10`, color: featured ? colors.primaryText : colors.primary }}>{featured ? 'Destaque' : product.categoria}</span>
       {meta && <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: colors.accent }}><Icon name="clock" className="size-4" />{meta.value === 'Sim' ? meta.label : meta.value}</span>}
     </div>
-    <button type="button" className="text-left" onClick={() => onSelect(product)} aria-label={`Ver detalhes de ${product.nome}`}>
-      <h3 className="font-display text-[25px] font-semibold leading-tight tracking-tight" style={{ color: colors.text }}>{product.nome}</h3>
-    </button>
+    <h3 className="font-display text-[25px] font-semibold leading-tight tracking-tight" style={{ color: colors.text }}>{product.nome}</h3>
     <p className="mt-2 min-h-[42px] text-sm leading-relaxed" style={{ color: colors.mutedText }}>{product.descricao || 'Converse com nossa equipe para conhecer os detalhes deste serviço.'}</p>
     <p className="mt-5 flex flex-wrap items-baseline gap-1.5 border-b pb-4" style={{ borderColor: colors.border }}>
       <strong className="font-display text-[34px] leading-none tracking-tight" style={{ color: colors.text }}>{product.preco === undefined ? 'Sob consulta' : brl(product.preco)}</strong>
@@ -83,7 +80,7 @@ function ServiceCard({ product, fields, featured, ctaLabel, colors, onSelect, on
   </article>
 }
 
-export default function ServicesShowcase({ storeName, storePath, products, fields, banner, presentation, theme, phone, showServices, onSelect }: {
+export default function ServicesShowcase({ storeName, storePath, products, fields, banner, presentation, theme, phone, showServices }: {
   storeName: string
   storePath: string
   products: Product[]
@@ -93,7 +90,6 @@ export default function ServicesShowcase({ storeName, storePath, products, field
   theme?: StoreTheme
   phone: string
   showServices: boolean
-  onSelect: (product: Product) => void
 }) {
   const [booked, setBooked] = useState<Product[]>([])
   const [showBookings, setShowBookings] = useState(false)
@@ -185,7 +181,7 @@ export default function ServicesShowcase({ storeName, storePath, products, field
           <p className="max-w-xl text-sm leading-relaxed sm:text-[15px]" style={{ color: mutedText }}>{sectionSubtitle}</p>
         </header>
         {products.length ? <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {products.map(product => <ServiceCard key={product.id} product={product} fields={fields} featured={product.destaque} ctaLabel={ctaLabel} colors={colors} onSelect={onSelect} onBook={addBooking} />)}
+          {products.map(product => <ServiceCard key={product.id} product={product} fields={fields} featured={product.destaque} ctaLabel={ctaLabel} colors={colors} onBook={addBooking} />)}
         </div> : <div className="rounded-2xl border p-10 text-center" style={{ backgroundColor: surface, borderColor }}><h3 className="font-display text-2xl">Os serviços estão sendo preparados</h3><p className="mt-2 text-sm" style={{ color: mutedText }}>Volte em breve para conhecer as opções de atendimento.</p></div>}
       </section>}
 

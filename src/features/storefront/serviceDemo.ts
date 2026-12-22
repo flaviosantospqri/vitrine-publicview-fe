@@ -1,0 +1,75 @@
+import type { Store } from './model'
+
+const serviceDemo: Store = {
+  tenantName: 'Northstar Advisory',
+  tenantSlug: 'servicos-modelo',
+  segment: 'Serviços',
+  isDemo: true,
+  config: { abertura: '', fechamento: '', entrega: 0, whatsapp: '' },
+  theme: {
+    primaryColor: '#1d4ed8',
+    secondaryColor: '#0f172a',
+    accentColor: '#0f766e',
+    backgroundColor: '#f8fafc',
+    surfaceColor: '#ffffff',
+    textColor: '#0f172a',
+  },
+  template: {
+    categories: ['Diagnóstico', 'Acompanhamento', 'Transformação'],
+    fields: [
+      { key: 'cycle', label: 'Ciclo', type: 'text', required: false },
+      { key: 'availability', label: 'Disponibilidade', type: 'text', required: false },
+      { key: 'deliverables', label: 'Entregas', type: 'text', required: false },
+    ],
+    presentation: {
+      layout: 'services',
+      segmentLabel: 'Consultoria executiva e operações',
+      itemSingular: 'serviço',
+      itemPlural: 'serviços',
+      heroTitle: 'Clarity\nStrategic Advisory',
+      heroSubtitle: 'Auditorias operacionais e acompanhamento dedicado, com escopo e entregas alinhados ao negócio.',
+      heroCtaLabel: 'Ver planos',
+      headerCtaLabel: 'Agendar consultoria',
+      ctaLabel: 'Agendar conversa',
+      catalogTitle: 'Planos de serviço',
+      catalogSubtitle: 'Modelos de atendimento para diferentes momentos e necessidades.',
+      proofOneEyebrow: 'Escopo transparente',
+      proofOneTitle: 'Rigor estruturado',
+      proofOneText: 'Conheça as etapas, entregas e expectativas antes de iniciar.',
+      proofTwoEyebrow: 'Acompanhamento direto',
+      proofTwoTitle: 'Converse com a equipe',
+      proofTwoText: 'Tire dúvidas e alinhe os próximos passos para o seu negócio.',
+    },
+  },
+  produtos: [
+    {
+      id: 'service-audit',
+      nome: 'Auditoria de diagnóstico',
+      categoria: 'Diagnóstico',
+      descricao: 'Revisão de gargalos e desenho da operação para entender onde concentrar esforços.',
+      preco: 1800,
+      atributos: { cycle: 'Projeto · 2 semanas', availability: 'Início a combinar', deliverables: 'Diagnóstico e plano de ação' },
+      foto: '', naVitrine: true, esgotado: false, destaque: false,
+    },
+    {
+      id: 'service-growth',
+      nome: 'Acompanhamento de crescimento',
+      categoria: 'Acompanhamento',
+      descricao: 'Acompanhamento contínuo para apoiar decisões, operação e evolução da equipe.',
+      preco: 4500,
+      atributos: { cycle: 'Mensal', availability: 'Agenda a combinar', deliverables: 'Sessões recorrentes' },
+      foto: '', naVitrine: true, esgotado: false, destaque: true,
+    },
+    {
+      id: 'service-transformation',
+      nome: 'Projeto de transformação',
+      categoria: 'Transformação',
+      descricao: 'Apoio para organizar e conduzir iniciativas de mudança com as pessoas envolvidas.',
+      preco: 9200,
+      atributos: { cycle: 'Escopo personalizado', availability: 'Agenda a combinar', deliverables: 'Plano de trabalho' },
+      foto: '', naVitrine: true, esgotado: false, destaque: false,
+    },
+  ],
+}
+
+export default serviceDemo

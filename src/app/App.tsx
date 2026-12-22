@@ -4,6 +4,7 @@ import StoreAdminPage from '../features/store-admin/StoreAdminPage'
 import StorefrontPage from '../features/storefront/StorefrontPage'
 import type { Store } from '../features/storefront/model'
 import { demo } from '../features/storefront/model'
+import serviceDemo from '../features/storefront/serviceDemo'
 import { acceptInvitation, captureStoreEvent, currentIdentity, invitationDetails, loadPublicStore, login, logout, saveTenantStore, tenantAdminContext } from '../features/storefront/apiRepository'
 import { resolveRoute } from './resolveRoute'
 import { field, primary, wrap } from '../shared/ui/Interface'
@@ -31,8 +32,8 @@ async function findAdminStore(slug: string) {
 export default function App() {
   const route = resolveRoute(window.location.pathname, window.location.search)
   const tenantSlug = 'tenantSlug' in route ? route.tenantSlug : ''
-  const [store, setStore] = useState<Store>(() => route.page === 'storefront' || route.page === 'store-admin' ? cachedStore(route.tenantSlug) ?? emptyStore : emptyStore)
-  const [publicLoading, setPublicLoading] = useState(() => route.page === 'storefront' && !cachedStore(route.tenantSlug))
+  const [store, setStore] = useState<Store>(() => route.page === 'storefront' && route.tenantSlug === serviceDemo.tenantSlug ? serviceDemo : route.page === 'storefront' || route.page === 'store-admin' ? cachedStore(route.tenantSlug) ?? emptyStore : emptyStore)
+  const [publicLoading, setPublicLoading] = useState(() => route.page === 'storefront' && route.tenantSlug !== serviceDemo.tenantSlug && !cachedStore(route.tenantSlug))
   const [publicError, setPublicError] = useState('')
   const [adminState, setAdminState] = useState<AdminState>('loading')
   const [adminError, setAdminError] = useState('')
@@ -60,6 +61,12 @@ export default function App() {
   useEffect(() => {
     let active = true
     if (route.page === 'storefront') {
+      if (route.tenantSlug === serviceDemo.tenantSlug) {
+        setStore(serviceDemo)
+        setPublicError('')
+        setPublicLoading(false)
+        return () => { active = false }
+      }
       setPublicError('')
       const cached = cachedStore(route.tenantSlug)
       if (cached) { setStore(cached); setPublicLoading(false) }

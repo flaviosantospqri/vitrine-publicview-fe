@@ -144,7 +144,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const storeName = store.tenantName || 'Vitrine'
   const segment = store.segment || 'padaria'
   const preset = storefrontPreset(segment)
-  const phone = (config.whatsapp || (demo ? fllatechWhatsApp : '')).replace(/\D/g, '')
+  const phone = (config.whatsapp || (demo && preset.id !== 'services' ? fllatechWhatsApp : '')).replace(/\D/g, '')
   const banner = store.banners?.[0]
   const presentation = store.template?.presentation || {}
   const layout = String(presentation.layout || (preset.id === 'services' ? 'services' : preset.id === 'beauty' ? 'gallery' : 'catalog'))
@@ -209,7 +209,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
     {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={false} fields={templateFields} segment={segment} close={() => setSelected(null)} add={() => undefined} />}
   </div>
   if (preset.id === 'services') return <div className="storefront-theme min-h-screen" data-segment={segment} data-visual-preset={preset.id} style={{ '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': backgroundColor, '--color-salvia-forte': `color-mix(in srgb, ${backgroundColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 68%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${textColor} 18%, ${surfaceColor})`, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor) } as React.CSSProperties}>
-    <ServicesShowcase storeName={storeName} storePath={storePath} products={visible} fields={templateFields} banner={banner} presentation={presentation} theme={store.theme} phone={phone} showServices={sections.includes('catalog')} onSelect={selectProduct} />
+    <ServicesShowcase storeName={storeName} storePath={storePath} products={visible} fields={templateFields} banner={banner} presentation={presentation} theme={store.theme} phone={phone} showServices={sections.includes('catalog')} />
     {sections.includes('contact') && <Footer className="services-footer" config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} descriptor={preset.descriptor} itemPlural={itemPlural} logoUrl={logoUrl} />}
     {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={false} fields={templateFields} segment={segment} close={() => setSelected(null)} add={() => undefined} />}
   </div>
