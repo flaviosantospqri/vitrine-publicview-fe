@@ -88,6 +88,8 @@
 .auto-showroom dialog>div:first-child button { background: var(--auto-muted); color: var(--auto-text); }
 .auto-showroom dialog .bg-vinho { background: var(--auto-primary) !important; color: var(--auto-primary-text) !important; }
 .auto-showroom dialog .text-vinho { color: var(--auto-accent) !important; }
+.automotive-footer { background: var(--auto-secondary) !important; color: var(--auto-secondary-text) !important; }
+.automotive-footer .text-ouro { color: var(--auto-accent) !important; }
 
 @layer base {
   html {

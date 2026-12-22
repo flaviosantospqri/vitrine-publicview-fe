@@ -34,7 +34,7 @@ function createPalette(theme?: StoreTheme) {
 
 export function automotiveThemeStyle(theme?: StoreTheme): React.CSSProperties {
   const palette = createPalette(theme)
-  return { backgroundColor: palette.background, color: palette.text, '--auto-background': palette.background, '--auto-surface': palette.surface, '--auto-secondary': palette.secondary, '--auto-muted': palette.muted, '--auto-text': palette.text, '--auto-secondary-text': palette.secondaryText, '--auto-accent': palette.accent, '--auto-primary': palette.primary, '--auto-primary-text': palette.primaryText, '--auto-border': palette.border } as React.CSSProperties
+  return { backgroundColor: palette.background, color: palette.text, '--auto-background': palette.background, '--auto-surface': palette.surface, '--auto-secondary': palette.secondary, '--auto-muted': palette.muted, '--auto-text': palette.text, '--auto-secondary-text': palette.secondaryText, '--auto-accent': palette.accent, '--auto-primary': palette.primary, '--auto-primary-text': palette.primaryText, '--auto-border': palette.border, '--store-secondary': palette.secondary, '--store-secondary-text': palette.onSecondary, '--store-accent': palette.accent } as React.CSSProperties
 }
 
 const defaultHero = 'https://lh3.googleusercontent.com/aida/ALJJyrCKyH4w4NTU7nSf2rcW_bMWgyV3Pth5c5p4x9HQl7LJ9NAygm0UYmQ8cUriyrCDb3el217srz8ttO2-1ejtU2A5TrihPtxuMTlLEnLOMIQ75HRFBLg-xhKNXajf4S8ZlcnCWe_Nn9fgNHBKO48xHMhgUmB2WqB8j8FajDGfBNDb2_fnsjyYwZruejbiJEIbgzcxLfETVQqWgITMNFS8qgQX0wWwzY6fkMphmzRo6lRO64jp'
@@ -78,7 +78,7 @@ export default function AutomotiveShowroom({ storeName, storePath, products, fie
     setShortlist(current => current.some(item => item.id === product.id) ? current : [...current, product])
   }
   const configured = (key: string, fallback: string) => typeof presentation[key] === 'string' && (presentation[key] as string).trim() ? (presentation[key] as string).trim() : fallback
-  const heroTitle = configured('heroTitle', banner?.title?.trim() || 'Curated Grand Tourers')
+  const heroTitle = configured('heroTitle', banner?.title?.trim() || 'Curated Grand Tourers').replaceAll('{storeName}', storeName)
   const heroSubtitle = configured('heroSubtitle', banner?.subtitle?.trim() || 'Hand-selected flagship coupes and performance SUVs with full provenance, telemetry certification, and private concierge delivery.')
   const inventoryTitle = configured('catalogTitle', 'Featured Vehicles')
   const inventorySubtitle = configured('catalogSubtitle', 'Inspected 180-point collector inventory ready for immediate allocation.')

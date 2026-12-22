@@ -116,8 +116,8 @@ function Basket({ items, change, remove, config, close, name, setName, phone, de
   </Modal>
 }
 
-function Footer({ config, storePath, storeName, demo, phone, descriptor, itemPlural, logoUrl }: { config: Settings; storePath: string; storeName: string; demo: boolean; phone: string; descriptor: string; itemPlural: string; logoUrl: string }) {
-  return <footer id="contato" className="bg-cafe" style={{ color: 'var(--store-secondary-text)' }}>
+function Footer({ config, storePath, storeName, demo, phone, descriptor, itemPlural, logoUrl, className }: { config: Settings; storePath: string; storeName: string; demo: boolean; phone: string; descriptor: string; itemPlural: string; logoUrl: string; className?: string }) {
+  return <footer id="contato" className={className || 'bg-cafe'} style={className === 'automotive-footer' ? undefined : { color: 'var(--store-secondary-text)' }}>
     <div className={`${wrap} grid gap-8 pt-10 pb-8 sm:grid-cols-2 lg:grid-cols-[1.05fr_1.3fr_1fr]`}>
       <div><Brand href={storePath} name={storeName} descriptor={descriptor} logoSrc={logoUrl} /><p className="mt-4 max-w-xs text-sm opacity-80">{demo ? 'Um exemplo de vitrine digital. Itens, preços e horários são ilustrativos.' : `Confira ${itemPlural} e fale diretamente com ${storeName}.`}</p></div>
       <div>
@@ -133,7 +133,7 @@ function Footer({ config, storePath, storeName, demo, phone, descriptor, itemPlu
         </ul>
       </div>
     </div>
-    <div className={`${wrap} flex flex-wrap items-center gap-x-6 border-t border-white/20 pb-20 text-sm opacity-90 sm:pb-5`}><span className="py-3">{demo ? 'Padaria Modelo · Versão de demonstração' : storeName}</span><a className="inline-flex min-h-11 items-center underline" href={`${storePath}/admin`}>Área restrita</a><FllatechCredit linked /></div>
+    <div className={`${wrap} flex flex-wrap items-center gap-x-6 border-t border-white/20 pb-20 text-sm opacity-90 sm:pb-5`}><span className="py-3">{demo ? `${storeName} · Versão de demonstração` : storeName}</span><a className="inline-flex min-h-11 items-center underline" href={`${storePath}/admin`}>Área restrita</a><FllatechCredit linked /></div>
   </footer>
 }
 
@@ -204,6 +204,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const catalogEyebrow = preset.id === 'automotive' ? 'SELEÇÃO EXCLUSIVA' : preset.id === 'services' ? 'ENCONTRE SEU PRÓXIMO PASSO' : preset.id === 'beauty' ? 'DESCUBRA A COLEÇÃO' : preset.id === 'bakery' ? 'FEITOS PARA VOCÊ' : 'EXPLORE'
   if (preset.id === 'automotive') return <div className="auto-showroom" style={automotiveThemeStyle(store.theme)}>
     <AutomotiveShowroom storeName={storeName} storePath={storePath} products={visible} fields={templateFields} banner={banner} presentation={presentation} theme={store.theme} onSelect={selectProduct} />
+    <Footer className="automotive-footer" config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} descriptor={preset.descriptor} itemPlural={itemPlural} logoUrl={logoUrl} />
     {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={false} fields={templateFields} segment={segment} close={() => setSelected(null)} add={() => undefined} />}
   </div>
   return <div className="storefront-theme min-h-screen" data-segment={segment} data-visual-preset={preset.id} style={{ backgroundColor, color: backgroundTextColor, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor), '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': `color-mix(in srgb, ${backgroundColor} 88%, ${surfaceColor})`, '--color-salvia-forte': `color-mix(in srgb, ${surfaceColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 68%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${textColor} 18%, ${surfaceColor})` } as React.CSSProperties}>
