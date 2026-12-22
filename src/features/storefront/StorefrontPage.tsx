@@ -12,8 +12,9 @@ function FllatechCredit({ linked = false }: { linked?: boolean }) {
     : <span className="inline-flex items-center gap-2 rounded-full border border-ouro/40 bg-forno/90 px-2.5 py-1.5 text-sm text-[#fff1d8]">{mark}</span>
 }
 
-function PriceTag({ product }: { product: Product }) {
+function PriceTag({ product, segment }: { product: Product; segment: string }) {
   if (product.preco === undefined) return null
+  if (segment !== 'padaria') return <span className="absolute right-3 bottom-3 rounded-lg bg-white/95 px-3 py-2 text-sm font-extrabold text-tinta shadow-lg">{brl(product.preco)}{product.unidade ? ` / ${product.unidade}` : ''}</span>
   return <span className="pointer-events-none absolute bottom-3 right-3 flex w-max max-w-[72%] -rotate-3 flex-col items-start rounded-[2px] bg-[#fffefa] px-3 py-2 text-left text-tinta shadow-[0_2px_9px_#21110655]">
     <span className="max-w-full truncate text-xs font-black tracking-[.07em] uppercase">{product.nome}</span>
     <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap"><strong className="text-xl leading-none font-black tabular-nums">{brl(product.preco)}</strong><span className="text-sm font-bold">/ {product.unidade}</span></span>
@@ -21,17 +22,19 @@ function PriceTag({ product }: { product: Product }) {
   </span>
 }
 
-function Card({ product, select, featured = false, ctaLabel = 'Pedir', layout = 'catalog', fields = [] }: { product: Product; select: (p: Product) => void; featured?: boolean; ctaLabel?: string; layout?: string; fields?: TemplateField[] }) {
+function attributeText(value: unknown, field?: TemplateField) { return field?.type === 'boolean' ? value === true || value === 'true' ? 'Sim' : 'Não' : String(value) }
+
+function Card({ product, select, featured = false, ctaLabel = 'Pedir', layout = 'catalog', fields = [], segment = 'padaria' }: { product: Product; select: (p: Product) => void; featured?: boolean; ctaLabel?: string; layout?: string; fields?: TemplateField[]; segment?: string }) {
   return <article className={`flex min-w-0 flex-col overflow-hidden rounded-xl border border-linha bg-papel shadow-[0_5px_18px_#29362810] ${layout === 'services' ? 'sm:flex-row' : ''}`}>
     <button onClick={() => select(product)} aria-label={`Ver ${product.nome}`} className={`relative block w-full overflow-hidden bg-cafe text-left focus-visible:-outline-offset-4 focus-visible:outline-white ${layout === 'gallery' ? 'aspect-[1.2]' : 'aspect-[1.72]'} ${layout === 'services' ? 'sm:aspect-auto sm:min-h-48 sm:w-64' : ''}`}>
       <Photo src={product.foto} alt={product.nome} className="object-center" />
       {(featured || product.esgotado) && <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-vinho px-3 py-1.5 text-xs font-extrabold tracking-[.065em] text-white uppercase">{product.esgotado ? 'Esgotado hoje' : <><Icon name="flame" className="size-4 text-ouro" /> Destaque</>}</span>}
-      <PriceTag product={product} />
+      <PriceTag product={product} segment={segment} />
     </button>
     <div className="flex flex-1 flex-col px-4 py-4 sm:px-5">
       <h3 className="font-display text-[21px] leading-tight font-bold">{product.nome}</h3>
       <p className="mt-1.5 mb-3 flex-1 text-sm leading-relaxed text-casca">{product.descricao}</p>
-      {Object.entries(product.atributos).filter(([, value]) => value !== '' && value !== null && value !== undefined).slice(0, 3).map(([key, value]) => <p key={key} className="mb-1 text-xs text-casca">{fields.find(field => field.key === key)?.label || key.replaceAll('_', ' ')}: {String(value)}</p>)}
+      {Object.entries(product.atributos).filter(([, value]) => value !== '' && value !== null && value !== undefined).slice(0, 3).map(([key, value]) => { const definition = fields.find(field => field.key === key); return <p key={key} className="mb-1 text-xs text-casca">{definition?.label || key.replaceAll('_', ' ')}: {attributeText(value, definition)}</p> })}
       <button onClick={() => select(product)} className={`${featured ? outline : primary} self-start`}><Icon name={product.esgotado ? 'arrow' : 'plus'} className="size-4" /> {product.esgotado ? 'Ver item' : ctaLabel}</button>
     </div>
   </article>
@@ -55,17 +58,17 @@ function NameField({ name, setName }: CustomerName) {
   </label>
 }
 
-function ProductPanel({ product, close, add, name, setName, phone, demo, ctaLabel, allowOrder, fields }: CustomerName & { product: Product; close: () => void; add: (item: OrderLine) => void; phone: string; demo: boolean; ctaLabel: string; allowOrder: boolean; fields: TemplateField[] }) {
+function ProductPanel({ product, close, add, name, setName, phone, demo, ctaLabel, allowOrder, fields, segment }: CustomerName & { product: Product; close: () => void; add: (item: OrderLine) => void; phone: string; demo: boolean; ctaLabel: string; allowOrder: boolean; fields: TemplateField[]; segment: string }) {
   const [quantity, setQuantity] = useState(step(product))
   const [note, setNote] = useState('')
   const item = { key: nextLine, product, quantity, note: note.trim() }
   const message = allowOrder ? `Olá! Quero pedir ${product.nome} (${amount(product, quantity)}).${note.trim() ? ` Observação: ${note.trim()}` : ''}` : `Olá! Tenho interesse em ${product.nome}.`
   return <Modal title={product.nome} onClose={close} demo={demo}>
-    <div className="relative h-48 overflow-hidden sm:h-56"><Photo src={product.foto} alt={product.nome} /><PriceTag product={product} /></div>
+    <div className="relative h-48 overflow-hidden sm:h-56"><Photo src={product.foto} alt={product.nome} /><PriceTag product={product} segment={segment} /></div>
     <div className="grid gap-4 p-5">
       <p className="text-casca">{product.descricao}</p>
-      {Object.entries(product.atributos).filter(([, value]) => value !== '' && value !== null && value !== undefined).map(([key, value]) => <p key={key} className="text-sm"><strong>{fields.find(field => field.key === key)?.label || key.replaceAll('_', ' ')}:</strong> {String(value)}</p>)}
-      {product.esgotado ? <p className="rounded-lg bg-white p-4 font-bold text-vinho">Esgotado hoje. Confira os outros produtos do cardápio.</p> : <>
+      {Object.entries(product.atributos).filter(([, value]) => value !== '' && value !== null && value !== undefined).map(([key, value]) => { const definition = fields.find(field => field.key === key); return <p key={key} className="text-sm"><strong>{definition?.label || key.replaceAll('_', ' ')}:</strong> {attributeText(value, definition)}</p> })}
+      {product.esgotado ? <p className="rounded-lg bg-white p-4 font-bold text-vinho">Indisponível no momento. Confira outros itens da vitrine.</p> : <>
         {product.preco !== undefined && <p className="font-bold">{brl(product.preco)}{product.unidade ? ` / ${product.unidade}` : ''}</p>}
         {allowOrder && product.preco !== undefined && <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-bold">Quantidade</span><Quantity {...{ product, quantity, setQuantity }} /></div>}
         {allowOrder && product.preco !== undefined && <NameField name={name} setName={setName} />}
@@ -104,15 +107,15 @@ function Basket({ items, change, remove, config, close, name, setName, phone, de
           <div className="flex justify-between gap-2 font-extrabold">Total estimado <span>{brl(total)}</span></div>
           {items.some(item => item.product.unidade === 'kg') && <p className="text-sm text-casca">O valor final dos itens por kg é confirmado na pesagem.</p>}
         </div>
-        {phone ? <a className={primary} href={wa(phone, orderMessage)} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> Enviar pedido pelo WhatsApp</a> : <p className="text-sm text-casca">O WhatsApp da padaria ainda não foi configurado.</p>}
+        {phone ? <a className={primary} href={wa(phone, orderMessage)} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> Enviar pedido pelo WhatsApp</a> : <p className="text-sm text-casca">O WhatsApp deste negócio ainda não foi configurado.</p>}
       </div>}
   </Modal>
 }
 
-function Footer({ config, storePath, storeName, demo, phone }: { config: Settings; storePath: string; storeName: string; demo: boolean; phone: string }) {
+function Footer({ config, storePath, storeName, demo, phone, segment, itemPlural }: { config: Settings; storePath: string; storeName: string; demo: boolean; phone: string; segment: string; itemPlural: string }) {
   return <footer id="contato" className="bg-cafe text-[#fff1d8]">
     <div className={`${wrap} grid gap-8 pt-10 pb-8 sm:grid-cols-2 lg:grid-cols-[1.05fr_1.3fr_1fr]`}>
-      <div><Brand href={storePath} name={storeName} /><p className="mt-4 max-w-xs text-sm text-[#f6dfbb]">{demo ? 'Um exemplo de vitrine digital para padarias. Produtos, preços e horários são ilustrativos.' : `Confira os produtos e fale diretamente com ${storeName}.`}</p></div>
+      <div><Brand href={storePath} name={storeName} descriptor={segment === 'padaria' ? 'CARDÁPIO DIGITAL' : 'VITRINE DIGITAL'} logoSrc={segment === 'padaria' ? '/fotos/padaria-modelo.svg' : '/fotos/vitrine-mark.svg'} /><p className="mt-4 max-w-xs text-sm text-[#f6dfbb]">{demo ? 'Um exemplo de vitrine digital. Itens, preços e horários são ilustrativos.' : `Confira ${itemPlural} e fale diretamente com ${storeName}.`}</p></div>
       <div>
           <h2 className="mb-3 font-display text-xl font-bold">{demo ? 'Quer uma vitrine para seu negócio?' : `Fale com ${storeName}`}</h2>
         <p className="max-w-xs text-sm leading-relaxed">{demo ? 'Fale com a Fllatech para adaptar a vitrine à sua marca e ao seu catálogo.' : `Tire dúvidas diretamente com ${storeName}.`}</p>
@@ -133,20 +136,21 @@ function Footer({ config, storePath, storeName, demo, phone }: { config: Setting
 export default function StorefrontPage({ store, storePath, track }: { store: Store; storePath: string; track: (type: 'page_view' | 'cta_click' | 'add_to_cart', productId?: string | number) => void }) {
   const { produtos, config } = store
   const demo = Boolean(store.isDemo)
-  const storeName = store.tenantName || 'Padaria Modelo'
+  const storeName = store.tenantName || 'Vitrine'
+  const segment = store.segment || 'padaria'
   const phone = (config.whatsapp || (demo ? fllatechWhatsApp : '')).replace(/\D/g, '')
   const banner = store.banners?.[0]
   const presentation = store.template?.presentation || {}
   const layout = String(presentation.layout || 'catalog')
-  const itemPlural = String(presentation.itemPlural || 'produtos')
-  const catalogTitle = String(presentation.catalogTitle || 'Nosso cardápio')
+  const itemPlural = String(presentation.itemPlural || (segment === 'padaria' ? 'produtos' : 'itens'))
+  const catalogTitle = String(presentation.catalogTitle || 'Nosso catálogo')
   const ctaLabel = String(presentation.ctaLabel || 'Pedir')
   const ctaMode = String(presentation.ctaMode || 'whatsapp')
   const sections = Array.isArray(presentation.sections) ? presentation.sections as string[] : ['featured', 'catalog', 'contact']
   const templateFields = store.template?.fields || []
-  const heroTitle = String(banner?.title || presentation.heroTitle || (demo ? 'Da vitrine da padaria' : `Bem-vindo à ${storeName}`)).replaceAll('{storeName}', storeName)
-  const heroSubtitle = String(banner?.subtitle || presentation.heroSubtitle || (demo ? 'Explore os produtos, simule um pedido e fale com a Fllatech para ter uma vitrine assim na sua padaria.' : `Conheça o catálogo da ${storeName} e fale com a gente.`)).replaceAll('{storeName}', storeName)
-  const segmentLabel = String(presentation.segmentLabel || (store.segment === 'padaria' ? 'padarias' : store.segment === 'veiculos' ? 'veículos' : store.segment || 'negócios'))
+  const heroTitle = String(banner?.title || presentation.heroTitle || (demo ? 'Uma vitrine para o seu negócio' : `Conheça ${storeName}`)).replaceAll('{storeName}', storeName)
+  const heroSubtitle = String(banner?.subtitle || presentation.heroSubtitle || (demo ? 'Conheça uma vitrine digital feita para apresentar seu negócio.' : `Conheça ${itemPlural} e fale com ${storeName}.`)).replaceAll('{storeName}', storeName)
+  const segmentLabel = String(presentation.segmentLabel || (segment === 'padaria' ? 'padarias' : segment === 'veiculos' ? 'veículos' : segment || 'negócios'))
   const selectProduct = (product: Product) => { track('cta_click', product.id); setSelected(product) }
   const [now, setNow] = useState(() => new Date())
   const [category, setCategory] = useState('Todos')
@@ -173,10 +177,13 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const current = active.some(c => c === category) ? category : 'Todos'
   const filtered = visible.filter(p => (current === 'Todos' || p.categoria === current) && searchKey(p.nome).includes(searchKey(query)))
   const open = isOpen(config, now)
-  return <div className="storefront-theme" style={{ '--store-primary': store.theme?.primaryColor || '#762b38', '--store-secondary': store.theme?.secondaryColor || '#293628', '--store-accent': store.theme?.accentColor || '#f3cfb1' } as React.CSSProperties}>
+  const secondaryColor = store.theme?.secondaryColor || (segment === 'padaria' ? '#293628' : '#34404a')
+  const accentColor = store.theme?.accentColor || '#f3cfb1'
+  const primaryColor = store.theme?.primaryColor || '#762b38'
+  return <div className="storefront-theme" data-segment={segment} style={{ '--store-primary': primaryColor, '--store-secondary': secondaryColor, '--store-accent': accentColor, '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, ...(segment !== 'padaria' ? { '--color-salvia': '#f1f3f5', '--color-salvia-forte': '#e5e9ed', '--color-creme': '#f7f8fa', '--color-papel': '#ffffff', '--color-linha': '#d8dee5', '--color-casca': '#586473' } : {}) } as React.CSSProperties}>
     <header className="sticky top-0 z-30 border-b border-linha/70 bg-[#f8f7f0]/85 text-cafe shadow-[0_3px_18px_#1d281b0d] backdrop-blur-xl">
       <div className={`${wrap} flex min-h-[64px] items-center justify-between gap-1 max-sm:!px-3 sm:min-h-[68px] sm:gap-4`}>
-        <Brand href={storePath} name={storeName} light />
+        <Brand href={storePath} name={storeName} light descriptor={segment === 'padaria' ? 'CARDÁPIO DIGITAL' : 'VITRINE DIGITAL'} logoSrc={segment === 'padaria' ? '/fotos/padaria-modelo.svg' : '/fotos/vitrine-mark.svg'} />
         <div className="hidden items-center gap-2 text-sm font-bold text-casca md:flex"><Icon name="grid" className="size-4" /> Vitrine digital para {segmentLabel}</div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {config.abertura && config.fechamento && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-cafe/15 bg-white/65 px-2 py-1.5 text-xs font-bold text-cafe shadow-sm sm:gap-1.5 sm:px-3 sm:text-sm"><span className={`size-2 rounded-full ${open ? 'bg-[#5b9b57]' : 'bg-[#cc795d]'}`} />{open ? 'Aberto agora' : 'Fechado'}</span>}
@@ -203,11 +210,11 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
       </section>
       {sections.includes('featured') && featured.length > 0 && <section className={`${wrap} pt-9 pb-10 sm:pt-12 sm:pb-15`} aria-labelledby="destaques">
         <div className="mb-6 text-center sm:mb-8">
-          <div className="mb-2 flex items-center justify-center gap-3 text-vinho"><span className="h-px w-8 bg-ouro" /><Icon name="flame" className="size-6" /><span className="h-px w-8 bg-ouro" /></div>
+          <div className="mb-2 flex items-center justify-center gap-3 text-vinho"><span className="h-px w-8 bg-ouro" /><Icon name={segment === 'padaria' ? 'flame' : 'grid'} className="size-6" /><span className="h-px w-8 bg-ouro" /></div>
           <h2 id="destaques" className="font-display text-4xl font-bold tracking-tight sm:text-[45px]">Destaques</h2>
           <p className="mt-2 text-base text-casca">Itens em destaque nesta vitrine.</p>
         </div>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 sm:gap-6">{featured.map(product => <Card key={product.id} product={product} select={selectProduct} featured ctaLabel={ctaLabel} fields={templateFields} />)}</div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 sm:gap-6">{featured.map(product => <Card key={product.id} product={product} select={selectProduct} featured ctaLabel={ctaLabel} fields={templateFields} segment={segment} />)}</div>
       </section>}
       {sections.includes('catalog') && <section id="cardapio" className="border-t border-linha bg-salvia pb-14" aria-labelledby="titulo-cardapio">
         <div className={`${wrap} pt-9 pb-5 sm:pt-12`}>
@@ -219,21 +226,21 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
           <label className="relative w-full sm:w-80"><span className="sr-only">Buscar {itemPlural} por nome</span><Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-vinho" /><input type="search" className={`${field} !pl-10`} placeholder={String(presentation.searchPlaceholder || `Buscar ${itemPlural}`)} value={query} onChange={e => setQuery(e.target.value)} /></label>
           </div>
         </div>
-        <nav aria-label="Categorias do cardápio" className="sticky top-16 z-10 border-y border-linha bg-salvia sm:top-[68px]">
+        <nav aria-label={`Categorias de ${itemPlural}`} className="sticky top-16 z-10 border-y border-linha bg-salvia sm:top-[68px]">
           <div className={`${wrap} flex flex-wrap gap-2 py-2`}>{['Todos', ...active].map(c => <button key={c} type="button" aria-pressed={current === c} onClick={() => setCategory(c)} className={`${btn} ${current === c ? 'bg-cafe text-white' : 'bg-papel text-cafe hover:bg-salvia-forte'}`}>{c === 'Todos' && <Icon name="grid" className="size-4" />}{c}</button>)}</div>
         </nav>
         <div className={`${wrap} pt-6`}>
           <p aria-live="polite" className="mb-4 text-sm font-bold text-casca">{filtered.length} {filtered.length === 1 ? String(presentation.itemSingular || 'item') : itemPlural}</p>
-          {filtered.length ? <div className={`grid gap-5 sm:gap-6 ${layout === 'services' ? 'grid-cols-1' : layout === 'gallery' ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-3'}`}>{filtered.map(product => <Card key={product.id} product={product} select={selectProduct} ctaLabel={ctaLabel} layout={layout} fields={templateFields} />)}</div> : <div className="rounded-xl border border-linha bg-creme p-6"><h3 className="font-display text-xl font-bold">Nenhum item encontrado</h3><p className="mt-2 text-casca">Tente outro nome ou escolha outra categoria.</p><button className={`${outline} mt-4`} onClick={() => { setQuery(''); setCategory('Todos') }}>Limpar filtros</button></div>}
+          {filtered.length ? <div className={`grid gap-5 sm:gap-6 ${layout === 'services' ? 'grid-cols-1' : layout === 'gallery' ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-3'}`}>{filtered.map(product => <Card key={product.id} product={product} select={selectProduct} ctaLabel={ctaLabel} layout={layout} fields={templateFields} segment={segment} />)}</div> : <div className="rounded-xl border border-linha bg-creme p-6"><h3 className="font-display text-xl font-bold">Nenhum item encontrado</h3><p className="mt-2 text-casca">Tente outro nome ou escolha outra categoria.</p><button className={`${outline} mt-4`} onClick={() => { setQuery(''); setCategory('Todos') }}>Limpar filtros</button></div>}
         </div>
       </section>}
     </main>
-    {sections.includes('contact') && <Footer config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} />}
+    {sections.includes('contact') && <Footer config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} segment={segment} itemPlural={itemPlural} />}
     <div className="fixed right-4 bottom-4 z-20 flex flex-col items-end gap-2 sm:right-7 sm:bottom-6">
       <div role="status" className={notice ? 'rounded-lg bg-cafe px-4 py-2 text-sm font-bold text-white shadow-lg' : 'sr-only'}>{notice}</div>
       {ctaMode === 'whatsapp' && visible.some(product => product.preco !== undefined) && <button onClick={() => { setBasket(true); setNotice('') }} className={`${primary} min-h-12 !rounded-full border border-white/40 !px-4 shadow-[0_5px_20px_#3b20134d]`}><Icon name="bag" /> Sacola <span className="grid min-h-6 min-w-6 place-items-center rounded-full bg-ouro px-1 text-xs font-black text-tinta">{items.length}</span></button>}
     </div>
-    {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={ctaMode === 'whatsapp'} fields={templateFields} close={() => setSelected(null)} add={item => { track('add_to_cart', item.product.id); setItems(prev => [...prev, item]); setSelected(null); setNotice('Item adicionado à sacola.') }} />}
+    {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={ctaMode === 'whatsapp'} fields={templateFields} segment={segment} close={() => setSelected(null)} add={item => { track('add_to_cart', item.product.id); setItems(prev => [...prev, item]); setSelected(null); setNotice('Item adicionado à sacola.') }} />}
     {basket && <Basket items={items} name={name} setName={setName} config={config} phone={phone} demo={demo} close={() => setBasket(false)} change={(key, quantity) => setItems(prev => prev.map(item => item.key === key ? { ...item, quantity } : item))} remove={key => setItems(prev => prev.filter(item => item.key !== key))} />}
   </div>
 }

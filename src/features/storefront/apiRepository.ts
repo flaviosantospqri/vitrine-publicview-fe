@@ -24,15 +24,18 @@ function mapProduct(product: ApiProduct): Product {
 }
 function mapStore(source: ApiStore): Store {
   const settings = source.configuration?.settings ?? {}
+  const segment = source.segment || 'padaria'
+  const storedSecondary = typeof source.configuration?.theme?.secondaryColor === 'string' ? source.configuration.theme.secondaryColor : undefined
+  const secondaryColor = segment !== 'padaria' && (!storedSecondary || storedSecondary.toLowerCase() === '#293628') ? '#34404a' : storedSecondary || '#293628'
   return {
     tenantId: source.id,
     tenantName: source.name,
     tenantSlug: source.slug,
-    segment: source.segment || 'padaria',
+    segment,
     isDemo: false,
     produtos: source.products.map(mapProduct),
     config: { abertura: typeof settings.abertura === 'string' ? settings.abertura : '', fechamento: typeof settings.fechamento === 'string' ? settings.fechamento : '', entrega: typeof settings.entrega === 'number' ? settings.entrega : 0, whatsapp: typeof settings.whatsapp === 'string' ? settings.whatsapp : '' },
-    theme: { primaryColor: typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : '#762b38', secondaryColor: typeof source.configuration?.theme?.secondaryColor === 'string' ? source.configuration.theme.secondaryColor : '#293628', accentColor: typeof source.configuration?.theme?.accentColor === 'string' ? source.configuration.theme.accentColor : '#f3cfb1' },
+    theme: { primaryColor: typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : '#762b38', secondaryColor, accentColor: typeof source.configuration?.theme?.accentColor === 'string' ? source.configuration.theme.accentColor : '#f3cfb1' },
     template: (settings.templateSnapshot && typeof settings.templateSnapshot === 'object' ? settings.templateSnapshot : undefined) as Store['template'],
     banners: (source.configuration?.banners ?? []).filter((banner): banner is { imageUrl: string; title?: string; subtitle?: string } => typeof banner === 'object' && banner !== null && 'imageUrl' in banner && typeof banner.imageUrl === 'string'),
   }
@@ -40,6 +43,7 @@ function mapStore(source: ApiStore): Store {
 export async function loadPublicStore(slug: string) { return mapStore(await apiRequest<ApiStore>(`/public/tenants/${encodeURIComponent(slug)}/storefront`)) }
 export async function tenantAdminContext(tenantId: string) { return mapStore(await apiRequest<ApiTenantContext>(`/tenants/${encodeURIComponent(tenantId)}/admin/context`)) }
 export async function currentIdentity() { return apiRequest<ApiIdentity>('/auth/me') }
+export async function invitationDetails(token: string) { return apiRequest<{ email: string; name: string; tenantName: string | null; tenantSlug: string | null; segment: string | null }>(`/auth/invitation?token=${encodeURIComponent(token)}`) }
 export async function login(email: string, password: string) { return apiRequest('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }) }
 export async function logout() { return apiRequest('/auth/logout', { method: 'POST' }) }
 export async function acceptInvitation(token: string, name: string, password: string) { return apiRequest<{ id: string; email: string; name: string }>('/auth/accept-invitation', { method: 'POST', body: JSON.stringify({ token, name, password }) }) }

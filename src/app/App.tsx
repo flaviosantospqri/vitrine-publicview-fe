@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import StoreAdminPage from '../features/store-admin/StoreAdminPage'
 import StorefrontPage from '../features/storefront/StorefrontPage'
 import type { Store } from '../features/storefront/model'
 import { demo } from '../features/storefront/model'
-import { acceptInvitation, captureStoreEvent, currentIdentity, loadPublicStore, login, logout, saveTenantStore, tenantAdminContext } from '../features/storefront/apiRepository'
+import { acceptInvitation, captureStoreEvent, currentIdentity, invitationDetails, loadPublicStore, login, logout, saveTenantStore, tenantAdminContext } from '../features/storefront/apiRepository'
 import { resolveRoute } from './resolveRoute'
 import { field, primary, wrap } from '../shared/ui/Interface'
 
-const emptyStore: Store = { produtos: [], config: { abertura: '', fechamento: '', entrega: 0, whatsapp: '' }, theme: { primaryColor: '#762b38', secondaryColor: '#293628', accentColor: '#f3cfb1' }, banners: [] }
+const emptyStore: Store = { produtos: [], config: { abertura: '', fechamento: '', entrega: 0, whatsapp: '' }, theme: { primaryColor: '#34404a', secondaryColor: '#34404a', accentColor: '#d7a95b' }, banners: [] }
 type AdminState = 'loading' | 'signed-out' | 'ready' | 'denied'
 
 function cachedStore(slug: string): Store | null {
@@ -40,7 +41,7 @@ export default function App() {
   useEffect(() => {
     if (route.page === 'storefront' || route.page === 'store-admin') {
       const name = store.tenantName?.trim()
-      document.title = name ? `${name} | Cardápio digital` : 'Vitrine | Cardápio digital'
+      document.title = name ? `${name} | Vitrine digital` : 'Vitrine digital | Fllatech'
     } else if (route.page === 'invitation') document.title = 'Ative seu acesso | Vitrine'
     else document.title = 'Página não encontrada | Vitrine'
   }, [route.page, store.tenantName])
@@ -96,30 +97,34 @@ export default function App() {
     return <StoreAdminPage store={store} storePath={storePath} state={adminState} error={adminError} identityName={identityName} login={authenticate} logout={signOut} save={save} />
   }
 
-  if (publicLoading) return <main className="grid min-h-screen place-items-center bg-salvia px-5 text-cafe"><div role="status" className="flex flex-col items-center gap-4"><span className="h-9 w-9 animate-spin rounded-full border-[3px] border-cafe/15 border-t-vinho"/><span className="font-display text-xl font-bold">Abrindo sua vitrine…</span></div></main>
+  if (publicLoading) return <main className="grid min-h-screen place-items-center bg-[#f4f6f8] px-5 text-[#34404a]"><div role="status" className="flex flex-col items-center gap-4"><span className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#34404a]/15 border-t-[#34404a]"/><span className="font-display text-xl font-bold">Abrindo sua vitrine…</span></div></main>
   if (publicError) return <main className={`${wrap} grid min-h-[70vh] content-center py-12`}><h1 className="font-display text-3xl font-bold">Vitrine indisponível</h1><p className="mt-3 max-w-xl text-casca">{publicError}</p></main>
   return <StorefrontPage store={store} storePath={storePath} track={(type, productId) => { if (!store.isDemo) void captureStoreEvent(tenantSlug, type, productId).catch(() => undefined) }} />
 }
 
 function InvitationPage({ token }: { token: string }) {
-  const [name, setName] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
+  type Values = { name: string; email: string; password: string; confirm: string }
+  const [invitation, setInvitation] = useState<{ email: string; name: string; tenantName: string | null; tenantSlug: string | null; segment: string | null } | null>(null)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  async function submit(event: React.FormEvent) {
-    event.preventDefault(); setError('')
-    if (password !== confirm) { setError('As senhas não coincidem.'); return }
-    setBusy(true)
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting, isValid } } = useForm<Values>({ mode: 'onChange', defaultValues: { name: '', email: '', password: '', confirm: '' } })
+  const password = watch('password')
+  useEffect(() => {
+    let active = true
+    invitationDetails(token).then(details => { if (active) { setInvitation(details); setValue('name', details.name, { shouldValidate: true }); setValue('email', details.email, { shouldValidate: true }) } }).catch(failure => { if (active) setError(failure instanceof Error ? failure.message : 'Este convite é inválido ou expirou.') })
+    return () => { active = false }
+  }, [token, setValue])
+  useEffect(() => { document.title = invitation?.tenantName ? `Ative seu acesso | ${invitation.tenantName}` : 'Ative seu acesso | Vitrine' }, [invitation?.tenantName])
+  async function submit({ name, password: submittedPassword }: Values) {
+    setError('')
     try {
-      const user = await acceptInvitation(token, name.trim(), password)
-      await login(user.email, password)
+      const user = await acceptInvitation(token, name.trim(), submittedPassword)
+      await login(user.email, submittedPassword)
       const identity = await currentIdentity()
       const contexts = await Promise.all(identity.memberships.map(async membership => { try { return await tenantAdminContext(membership.tenantId) } catch { return null } }))
-      const firstStore = contexts.find((context): context is Store => context !== null)
-      if (!firstStore?.tenantSlug) throw new Error('A conta foi ativada, mas não encontrei um cliente vinculado. Peça um novo convite à plataforma.')
-      window.location.replace(`/${firstStore.tenantSlug}/admin`)
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Não foi possível ativar o acesso.'); setBusy(false) }
+      const target = contexts.find((context): context is Store => context !== null && context.tenantSlug === invitation?.tenantSlug) ?? contexts.find((context): context is Store => context !== null)
+      if (!target?.tenantSlug) throw new Error('A conta foi ativada, mas não encontrei uma área vinculada a este convite. Peça ajuda ao responsável pela plataforma.')
+      window.location.replace(`/${target.tenantSlug}/admin`)
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Não foi possível ativar o acesso.') }
   }
-  return <main className={`${wrap} grid min-h-screen content-center py-10`}><section className="mx-auto w-full max-w-md rounded-xl border border-linha bg-[#fffaf1] p-5 sm:p-7"><h1 className="font-display text-3xl font-bold">Ative o acesso ao seu ambiente</h1><p className="mt-2 text-sm text-casca">Crie sua senha para acessar e configurar sua vitrine.</p><form className="mt-5 grid gap-4" onSubmit={submit}><label className="grid gap-1 font-bold">Nome<input required autoComplete="name" className={field} value={name} onChange={event => setName(event.target.value)} /></label><label className="grid gap-1 font-bold">Senha<input required minLength={12} type="password" autoComplete="new-password" className={field} value={password} onChange={event => setPassword(event.target.value)} /></label><label className="grid gap-1 font-bold">Confirme a senha<input required minLength={12} type="password" autoComplete="new-password" className={field} value={confirm} onChange={event => setConfirm(event.target.value)} /></label>{error && <p role="alert" className="text-sm font-bold text-vinho">{error}</p>}<button disabled={busy} className={`${primary} disabled:opacity-60`}>{busy ? 'Ativando acesso…' : 'Ativar acesso'}</button></form><p className="mt-4 text-xs text-casca">Este convite é pessoal, de uso único e expira em sete dias.</p></section></main>
+  return <main className="grid min-h-screen place-items-center bg-[#f2f4f7] px-4 py-10 text-[#202833] sm:px-8"><section className="w-full max-w-xl rounded-2xl border border-[#d9dee5] bg-white p-6 shadow-[0_20px_60px_#17212b12] sm:p-9"><div className="mb-7 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-[#eef1f5] text-lg font-black text-[#354255]">V</span><div><strong className="block text-sm">Vitrine</strong><span className="text-xs text-[#66717f]">Ativação segura da conta</span></div></div>{invitation ? <><span className="text-xs font-extrabold tracking-[.12em] text-[#66717f] uppercase">{invitation.tenantName ? `ACESSO À ${invitation.tenantName}` : 'CONVITE DE ACESSO'}</span><h1 className="mt-2 font-display text-3xl font-bold">Ative seu acesso</h1><p className="mt-2 text-sm text-[#66717f]">Confirme seus dados e crie uma senha para acessar a área restrita.</p><form className="mt-6 grid gap-4" onSubmit={handleSubmit(submit)}><label className="grid gap-1.5 text-sm font-bold">Nome<input autoComplete="name" className={`${field} border-[#cfd5dd] focus-visible:outline-[#64748b]`} {...register('name', { required: 'Informe seu nome.' })}/>{errors.name&&<small className="text-red-700">{errors.name.message}</small>}</label><label className="grid gap-1.5 text-sm font-bold">E-mail<input type="email" readOnly className={`${field} border-[#cfd5dd] bg-[#f6f7f9] text-[#566273]`} {...register('email')}/></label><label className="grid gap-1.5 text-sm font-bold">Senha<input type="password" autoComplete="new-password" className={`${field} border-[#cfd5dd] focus-visible:outline-[#64748b]`} {...register('password', { required: 'Defina uma senha.', minLength: { value: 8, message: 'Use pelo menos 8 caracteres.' } })}/><span className={`text-xs ${password.length >= 8 ? 'text-emerald-700' : 'text-[#66717f]'}`}>{password.length >= 8 ? 'Senha com pelo menos 8 caracteres.' : `Use pelo menos 8 caracteres (${password.length}/8).`}</span>{errors.password&&<small className="text-red-700">{errors.password.message}</small>}</label><label className="grid gap-1.5 text-sm font-bold">Confirme a senha<input type="password" autoComplete="new-password" className={`${field} border-[#cfd5dd] focus-visible:outline-[#64748b]`} {...register('confirm', { required: 'Confirme sua senha.', validate: value => value === password || 'As senhas não coincidem.' })}/>{errors.confirm&&<small className="text-red-700">{errors.confirm.message}</small>}</label>{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-bold text-red-800">{error}</p>}<button disabled={isSubmitting||!isValid} className="mt-1 inline-flex min-h-12 items-center justify-center rounded-lg bg-[#273444] px-5 text-sm font-bold text-white hover:bg-[#1d2733] disabled:opacity-50">{isSubmitting?'Ativando acesso…':'Ativar acesso'}</button></form><p className="mt-5 text-xs text-[#66717f]">Este convite é pessoal, de uso único e expira em sete dias.</p></> : <div className="grid gap-3" role={error?'alert':'status'}><h1 className="font-display text-2xl font-bold">{error?'Convite indisponível':'Carregando convite…'}</h1><p className="text-sm text-[#66717f]">{error||'Estamos verificando o acesso enviado para você.'}</p>{error&&<a href="/" className="mt-2 text-sm font-bold text-[#354255] underline">Voltar à vitrine</a>}</div>}</section></main>
 }

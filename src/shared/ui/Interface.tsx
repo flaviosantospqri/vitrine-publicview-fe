@@ -35,10 +35,10 @@ export function Photo({ src, alt, className = '' }: { src: string; alt: string; 
     : <div role="img" aria-label={`Foto indisponível: ${alt}`} className="grid h-full w-full place-items-center bg-salvia-forte text-casca"><Icon name="wheat" className="size-10" /></div>
 }
 
-export function Brand({ href = '/', name = 'Padaria Modelo', light = false }: { href?: string; name?: string; light?: boolean }) {
+export function Brand({ href = '/', name = 'Vitrine', light = false, descriptor = 'VITRINE DIGITAL', logoSrc = '/fotos/vitrine-mark.svg' }: { href?: string; name?: string; light?: boolean; descriptor?: string; logoSrc?: string }) {
   return <a href={href} className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 text-left sm:gap-2.5 ${light ? 'text-cafe' : 'text-[#fff1d8]'}`} aria-label={`${name}, início`}>
-    <img src="/fotos/padaria-modelo.svg" width="48" height="48" alt="" className="size-9 shrink-0 sm:size-12" />
-    <span><span className="block font-display text-[16px] leading-tight sm:text-[23px]">{name}</span><span className={`hidden text-xs font-bold tracking-[.14em] sm:block ${light ? 'text-casca' : 'text-ouro'}`}>CARDÁPIO DIGITAL</span></span>
+    <img src={logoSrc} width="48" height="48" alt="" className="size-9 shrink-0 rounded-xl sm:size-12" />
+    <span><span className="block font-display text-[16px] leading-tight sm:text-[23px]">{name}</span><span className={`hidden text-xs font-bold tracking-[.14em] sm:block ${light ? 'text-casca' : 'text-ouro'}`}>{descriptor}</span></span>
   </a>
 }
 
