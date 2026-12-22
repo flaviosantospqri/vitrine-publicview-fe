@@ -109,7 +109,7 @@ function Basket({ items, change, remove, config, close, name, setName, phone, de
 function Footer({ config, storePath, storeName, demo, phone }: { config: Settings; storePath: string; storeName: string; demo: boolean; phone: string }) {
   return <footer className="bg-cafe text-[#fff1d8]">
     <div className={`${wrap} grid gap-8 pt-10 pb-8 sm:grid-cols-2 lg:grid-cols-[1.05fr_1.3fr_1fr]`}>
-      <div><Brand href={storePath} /><p className="mt-4 max-w-xs text-sm text-[#f6dfbb]">{demo ? 'Um exemplo de vitrine digital para padarias. Produtos, preços e horários são ilustrativos.' : `Confira os produtos e fale diretamente com ${storeName}.`}</p></div>
+      <div><Brand href={storePath} name={storeName} /><p className="mt-4 max-w-xs text-sm text-[#f6dfbb]">{demo ? 'Um exemplo de vitrine digital para padarias. Produtos, preços e horários são ilustrativos.' : `Confira os produtos e fale diretamente com ${storeName}.`}</p></div>
       <div>
         <h2 className="mb-3 font-display text-xl font-bold">{demo ? 'Quer um cardápio para sua padaria?' : `Fale com ${storeName}`}</h2>
         <p className="max-w-xs text-sm leading-relaxed">{demo ? 'Fale com a Fllatech para adaptar o cardápio à sua marca e ao seu catálogo.' : 'Tire dúvidas ou combine seu pedido diretamente com a padaria.'}</p>
@@ -159,12 +159,12 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const filtered = visible.filter(p => (current === 'Todos' || p.categoria === current) && searchKey(p.nome).includes(searchKey(query)))
   const open = isOpen(config, now)
   return <>
-    <header className="bg-cafe text-[#fff1d8]" style={store.theme?.primaryColor ? { backgroundColor: store.theme.primaryColor } : undefined}>
-      <div className={`${wrap} flex min-h-[72px] items-center justify-between gap-1 max-sm:!px-3 sm:min-h-20 sm:gap-4`}>
-        <Brand href={storePath} />
-        <div className="hidden items-center gap-2 text-sm font-bold text-ouro md:flex"><Icon name="grid" className="size-4" /> Vitrine digital para padarias</div>
+    <header className="sticky top-0 z-30 border-b border-linha/70 bg-[#f8f7f0]/85 text-cafe shadow-[0_3px_18px_#1d281b0d] backdrop-blur-xl">
+      <div className={`${wrap} flex min-h-[64px] items-center justify-between gap-1 max-sm:!px-3 sm:min-h-[68px] sm:gap-4`}>
+        <Brand href={storePath} name={storeName} light />
+        <div className="hidden items-center gap-2 text-sm font-bold text-casca md:flex"><Icon name="grid" className="size-4" /> Vitrine digital para padarias</div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#7a826b] px-2 py-1.5 text-sm font-bold text-[#fff1d8] sm:gap-1.5 sm:px-3"><span className={`size-2 rounded-full ${open ? 'bg-[#a6d28c]' : 'bg-[#ffbc9d]'}`} />{open ? 'Aberto agora' : 'Fechado'}</span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-cafe/15 bg-white/65 px-2 py-1.5 text-xs font-bold text-cafe shadow-sm sm:gap-1.5 sm:px-3 sm:text-sm"><span className={`size-2 rounded-full ${open ? 'bg-[#5b9b57]' : 'bg-[#cc795d]'}`} />{open ? 'Aberto agora' : 'Fechado'}</span>
           {phone && <a href={wa(phone)} target="_blank" rel="noreferrer" aria-label={`Falar com ${storeName} no WhatsApp`} className={`${btn} min-w-11 bg-ouro !px-2.5 text-tinta hover:bg-[#fbe0ca] sm:!px-4`}><Icon name="whatsapp" className="size-5" /><span className="hidden sm:inline">WhatsApp</span></a>}
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
             <label className="relative w-full sm:w-80"><span className="sr-only">Buscar produto por nome</span><Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-vinho" /><input type="search" className={`${field} !pl-10`} placeholder="Buscar no cardápio" value={query} onChange={e => setQuery(e.target.value)} /></label>
           </div>
         </div>
-        <nav aria-label="Categorias do cardápio" className="sticky top-0 z-10 border-y border-linha bg-salvia">
+        <nav aria-label="Categorias do cardápio" className="sticky top-16 z-10 border-y border-linha bg-salvia sm:top-[68px]">
           <div className={`${wrap} flex flex-wrap gap-2 py-2`}>{['Todos', ...active].map(c => <button key={c} type="button" aria-pressed={current === c} onClick={() => setCategory(c)} className={`${btn} ${current === c ? 'bg-cafe text-white' : 'bg-papel text-cafe hover:bg-salvia-forte'}`}>{c === 'Todos' && <Icon name="grid" className="size-4" />}{c}</button>)}</div>
         </nav>
         <div className={`${wrap} pt-6`}>

@@ -10,6 +10,15 @@ import { field, primary, wrap } from '../shared/ui/Interface'
 const emptyStore: Store = { produtos: [], config: { abertura: '', fechamento: '', entrega: 0, whatsapp: '' }, theme: { primaryColor: '#762b38' }, banners: [] }
 type AdminState = 'loading' | 'signed-out' | 'ready' | 'denied'
 
+function cachedStore(slug: string): Store | null {
+  try {
+    const value = localStorage.getItem(`vitrine-public-store:${slug}`)
+    if (!value) return null
+    const store = JSON.parse(value) as Store
+    return store.tenantSlug === slug && !store.isDemo ? store : null
+  } catch { return null }
+}
+
 async function findAdminStore(slug: string) {
   const identity = await currentIdentity()
   const contexts = await Promise.all(identity.memberships.map(async membership => {
@@ -21,7 +30,8 @@ async function findAdminStore(slug: string) {
 export default function App() {
   const route = resolveRoute(window.location.pathname, window.location.search)
   const tenantSlug = 'tenantSlug' in route ? route.tenantSlug : ''
-  const [store, setStore] = useState<Store>(emptyStore)
+  const [store, setStore] = useState<Store>(() => route.page === 'storefront' ? cachedStore(route.tenantSlug) ?? emptyStore : emptyStore)
+  const [publicLoading, setPublicLoading] = useState(() => route.page === 'storefront' && !cachedStore(route.tenantSlug))
   const [publicError, setPublicError] = useState('')
   const [adminState, setAdminState] = useState<AdminState>('loading')
   const [adminError, setAdminError] = useState('')
@@ -31,11 +41,18 @@ export default function App() {
     let active = true
     if (route.page === 'storefront') {
       setPublicError('')
-      loadPublicStore(route.tenantSlug).then(result => { if (active) setStore(result) }).catch(error => {
+      const cached = cachedStore(route.tenantSlug)
+      if (cached) { setStore(cached); setPublicLoading(false) }
+      else { setStore(emptyStore); setPublicLoading(true) }
+      loadPublicStore(route.tenantSlug).then(result => {
+        if (!active) return
+        setStore(result)
+        try { localStorage.setItem(`vitrine-public-store:${route.tenantSlug}`, JSON.stringify(result)) } catch { /* Cache improves later loads when browser storage is available. */ }
+      }).catch(error => {
         if (!active) return
         if (import.meta.env.DEV && route.tenantSlug === 'padaria-modelo') { setStore(demo); return }
         setPublicError(error instanceof Error ? error.message : 'Não foi possível carregar esta vitrine.')
-      })
+      }).finally(() => { if (active) setPublicLoading(false) })
     } else if (route.page === 'store-admin') {
       setAdminState('loading')
       findAdminStore(route.tenantSlug).then(result => {
@@ -71,6 +88,7 @@ export default function App() {
     return <StoreAdminPage store={store} storePath={storePath} state={adminState} error={adminError} identityName={identityName} login={authenticate} logout={signOut} save={save} />
   }
 
+  if (publicLoading) return <main className="grid min-h-screen place-items-center bg-salvia px-5 text-cafe"><div role="status" className="flex flex-col items-center gap-4"><span className="h-9 w-9 animate-spin rounded-full border-[3px] border-cafe/15 border-t-vinho"/><span className="font-display text-xl font-bold">Abrindo sua vitrine…</span></div></main>
   if (publicError) return <main className={`${wrap} grid min-h-[70vh] content-center py-12`}><h1 className="font-display text-3xl font-bold">Vitrine indisponível</h1><p className="mt-3 max-w-xl text-casca">{publicError}</p></main>
   return <StorefrontPage store={store} storePath={storePath} track={(type, productId) => { if (!store.isDemo) void captureStoreEvent(tenantSlug, type, productId).catch(() => undefined) }} />
 }
