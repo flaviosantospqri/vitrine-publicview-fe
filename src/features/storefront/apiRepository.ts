@@ -20,13 +20,14 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
 const validCategories = ['Pães', 'Biscoitos', 'Doces', 'Salgados', 'Bolos', 'Restaurante', 'Encomendas'] as const
 const validUnits = ['kg', 'unidade', 'pacote'] as const
-function mapProduct(product: ApiProduct): Product {
-  return { id: product.id, nome: product.name, categoria: product.category || 'Geral', descricao: product.description || '', ...(product.priceCents !== null ? { preco: product.priceCents / 100 } : {}), unidade: product.unit || '', atributos: product.attributes || {}, foto: product.photoUrl || '', naVitrine: product.visible, esgotado: product.soldOut, destaque: product.featured }
+function mapProduct(product: ApiProduct, supportsUnit: boolean): Product {
+  return { id: product.id, nome: product.name, categoria: product.category || 'Geral', descricao: product.description || '', ...(product.priceCents !== null ? { preco: product.priceCents / 100 } : {}), unidade: supportsUnit ? product.unit || '' : '', atributos: product.attributes || {}, foto: product.photoUrl || '', naVitrine: product.visible, esgotado: product.soldOut, destaque: product.featured }
 }
 function mapStore(source: ApiStore): Store {
   const settings = source.configuration?.settings ?? {}
   const segment = source.segment || 'padaria'
-  const presetTheme = storefrontPreset(segment).theme
+  const preset = storefrontPreset(segment)
+  const presetTheme = preset.theme
   const storedPrimary = typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : undefined
   const storedSecondary = typeof source.configuration?.theme?.secondaryColor === 'string' ? source.configuration.theme.secondaryColor : undefined
   const storedAccent = typeof source.configuration?.theme?.accentColor === 'string' ? source.configuration.theme.accentColor : undefined
@@ -38,7 +39,7 @@ function mapStore(source: ApiStore): Store {
     tenantSlug: source.slug,
     segment,
     isDemo: false,
-    produtos: source.products.map(mapProduct),
+    produtos: source.products.map(product => mapProduct(product, preset.id === 'bakery')),
     config: { abertura: typeof settings.abertura === 'string' ? settings.abertura : '', fechamento: typeof settings.fechamento === 'string' ? settings.fechamento : '', entrega: typeof settings.entrega === 'number' ? settings.entrega : 0, whatsapp: typeof settings.whatsapp === 'string' ? settings.whatsapp : '' },
     theme: { primaryColor: choose(storedPrimary, presetTheme.primaryColor, ['#34404a', ...(segment === 'padaria' ? [] : ['#762b38'])]), secondaryColor: choose(storedSecondary, presetTheme.secondaryColor, ['#34404a', '#293628']), accentColor: choose(storedAccent, presetTheme.accentColor, ['#d7a95b', '#f3cfb1']), backgroundColor: choose(source.configuration?.theme?.backgroundColor, presetTheme.backgroundColor, ['#f2f4f7', '#faf6ed']), surfaceColor: choose(source.configuration?.theme?.surfaceColor, presetTheme.surfaceColor, ['#ffffff']), textColor: choose(source.configuration?.theme?.textColor, presetTheme.textColor, ['#26313c']), logoUrl: typeof source.configuration?.theme?.logoUrl === 'string' ? source.configuration.theme.logoUrl : undefined, faviconUrl: typeof source.configuration?.theme?.faviconUrl === 'string' ? source.configuration.theme.faviconUrl : undefined },
     template: (settings.templateSnapshot && typeof settings.templateSnapshot === 'object' ? settings.templateSnapshot : undefined) as Store['template'],
