@@ -7,10 +7,12 @@ import { uploadTenantAsset } from '../storefront/apiRepository'
 const blank: Product = { id: 0, nome: '', descricao: '', categoria: 'Geral', atributos: {}, foto: '', naVitrine: true, esgotado: false, destaque: false }
 const switches = [['naVitrine', 'Na vitrine'], ['esgotado', 'Esgotado hoje'], ['destaque', 'Destaque']] as const
 function mergeCategories(current: string[], draft: string) { const result = [...current]; for (const value of draft.split(/[,;\n]+/).map(item => item.trim()).filter(Boolean)) if (!result.some(item => item.toLocaleLowerCase() === value.toLocaleLowerCase())) result.push(value); return result }
+function readableThemeColor(hexColor: string) { const hex = hexColor.replace('#', ''); const rgb = /^[\da-f]{6}$/i.test(hex) ? [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4) : [1, 1, 1]; return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722 > .42 ? '#17212b' : '#ffffff' }
 function tenantThemeStyle(store: Store): React.CSSProperties {
   const background = store.theme?.backgroundColor || (store.segment === 'padaria' ? '#faf6ed' : '#f2f4f7')
   const surface = store.theme?.surfaceColor || '#ffffff'
-  const text = store.theme?.textColor || '#26313c'
+  const text = store.theme?.textColor || readableThemeColor(surface)
+  const backgroundText = store.theme?.textColor || readableThemeColor(background)
   const primaryColor = store.theme?.primaryColor || '#762b38'
   const secondaryColor = store.theme?.secondaryColor || (store.segment === 'padaria' ? '#293628' : '#34404a')
   const accent = store.theme?.accentColor || '#d7a95b'
@@ -18,7 +20,7 @@ function tenantThemeStyle(store: Store): React.CSSProperties {
   const values = /^[\da-f]{6}$/i.test(hex) ? [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4) : [0, 0, 0]
   const contrast = values[0] * .2126 + values[1] * .7152 + values[2] * .0722 > .42 ? '#17212b' : '#ffffff'
   const readable = (hexColor: string) => { const hex = hexColor.replace('#', ''); const rgb = /^[\da-f]{6}$/i.test(hex) ? [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4) : [0, 0, 0]; return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722 > .42 ? '#17212b' : '#ffffff' }
-  return { backgroundColor: background, color: text, '--color-creme': background, '--color-papel': surface, '--color-salvia': background, '--color-salvia-forte': `color-mix(in srgb, ${surface} 82%, ${secondaryColor})`, '--color-tinta': text, '--color-casca': `color-mix(in srgb, ${text} 68%, ${background})`, '--color-linha': `color-mix(in srgb, ${text} 18%, ${background})`, '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accent, '--store-primary': primaryColor, '--store-primary-text': readable(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': contrast, '--store-accent': accent, '--store-accent-text': readable(accent) } as React.CSSProperties
+  return { backgroundColor: background, color: backgroundText, '--color-creme': surface, '--color-papel': surface, '--color-salvia': `color-mix(in srgb, ${background} 88%, ${surface})`, '--color-salvia-forte': `color-mix(in srgb, ${surface} 82%, ${secondaryColor})`, '--color-tinta': text, '--color-casca': `color-mix(in srgb, ${text} 68%, ${surface})`, '--color-linha': `color-mix(in srgb, ${text} 18%, ${surface})`, '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accent, '--store-primary': primaryColor, '--store-primary-text': readable(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': contrast, '--store-accent': accent, '--store-accent-text': readable(accent) } as React.CSSProperties
 }
 
 function ProductEditor({ initial, categories, fields, tenantId, close, commit }: { initial: Product; categories: string[]; fields: NonNullable<Store['template']>['fields']; tenantId?: string; close: () => void; commit: (product: Product) => Promise<boolean> }) {
