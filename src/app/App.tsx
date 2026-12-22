@@ -49,7 +49,9 @@ export default function App() {
       const iconUrl = (route.page === 'storefront' || route.page === 'store-admin') ? store.theme?.faviconUrl || (store.segment === 'padaria' ? '/fotos/padaria-modelo.svg' : '/fotos/vitrine-mark.svg') : '/fotos/vitrine-mark.svg'
       const extension = new URL(iconUrl, window.location.href).pathname.split('.').pop()?.toLowerCase()
       const iconType: Record<string, string> = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', ico: 'image/x-icon' }
-      icon.href = iconUrl
+      const freshIconUrl = new URL(iconUrl, window.location.href)
+      freshIconUrl.searchParams.set('_v', String(Date.now()))
+      icon.href = freshIconUrl.href
       if (extension && iconType[extension]) icon.type = iconType[extension]
       else icon.removeAttribute('type')
     }
