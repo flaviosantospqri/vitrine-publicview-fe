@@ -92,6 +92,10 @@
 .automotive-footer .text-ouro { color: var(--auto-accent) !important; }
 .services-footer { background: var(--store-secondary) !important; color: var(--store-secondary-text) !important; }
 .services-footer .text-ouro { color: var(--store-accent) !important; }
+.beauty-footer { background: var(--store-secondary) !important; color: var(--store-secondary-text) !important; }
+.beauty-footer .text-ouro { color: var(--store-accent) !important; }
+.food-footer { background: var(--store-secondary) !important; color: var(--store-secondary-text) !important; }
+.food-footer .text-ouro { color: var(--store-accent) !important; }
 
 @layer base {
   html {

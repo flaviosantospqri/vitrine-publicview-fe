@@ -1,0 +1,82 @@
+import type { Store } from './model'
+
+const miniShopDemo: Store = {
+  tenantName: 'Solara Botanicals',
+  tenantSlug: 'minishop-modelo',
+  segment: 'Mini shop',
+  isDemo: true,
+  config: { abertura: '', fechamento: '', entrega: 0, whatsapp: '' },
+  theme: {
+    primaryColor: '#be185d',
+    secondaryColor: '#1f1629',
+    accentColor: '#c2410c',
+    backgroundColor: '#fffbf7',
+    surfaceColor: '#ffffff',
+    textColor: '#1f1629',
+  },
+  banners: [{
+    imageUrl: 'https://lh3.googleusercontent.com/aida/ALJJyrBDHy1jLFvJ0yqGzF2q4Q6DKRbAK5MxWbjQS6aYS6ZJ15T5Q4iq1IF7JgH85WSjIoqO1F9jNENBXfnS0aWGpYs2aJwKhQDU23vRYFSLVBR5PPjV1s4JkKpmp2kYJtVNML0skGhYt9kSeUUVeIw7lXOw_en0M6UkuVsnziGsB_RMMtcbgNQmGpmpDTpynaKYQiw_23pyPOeUnwxojscM6vUVFSnT-NMpsiJqs8nzUYAlzGOA8mE',
+    title: 'Radiant\nCommunity Picks',
+    subtitle: 'Rituais botânicos em pequenos lotes, escolhidos com cuidado pela sua consultora local.',
+  }],
+  template: {
+    categories: ['Cuidados com a pele', 'Bem-estar', 'Rituais'],
+    fields: [
+      { key: 'badge', label: 'Etiqueta da vitrine', type: 'text', required: false },
+      { key: 'communityPoints', label: 'Pontos da comunidade', type: 'number', required: false },
+    ],
+    presentation: {
+      layout: 'gallery',
+      segmentLabel: 'Coletivo de consultoras independentes',
+      itemSingular: 'produto',
+      itemPlural: 'produtos',
+      heroEyebrow: "Elena's Collective",
+      heroCtaLabel: 'Ver catálogo',
+      headerCtaLabel: 'Conhecer a coleção',
+      ctaLabel: 'Adicionar à sacola',
+      catalogTitle: 'Favoritos da coleção',
+      catalogSubtitle: 'Uma seleção especial para compartilhar com a comunidade.',
+      profileName: 'Elena Vance',
+      profileTitle: 'Parceira sênior',
+      profileMeta: '4,9 ★ · 142 anfitriãs',
+      profileMessage: '“Boas-vindas à minha seleção da estação! Fale comigo se quiser ajuda para encontrar seu ritual ideal.”',
+      profileCtaLabel: 'Enviar mensagem',
+      profileImageUrl: 'https://lh3.googleusercontent.com/aida/ALJJyrAS4v2b7duKgVRbsUZ9ZeVa-pqFTOWRWV9mtIU7mLvUjDpRVnpvLmKNeNkeDpWUeLQxyvDePq353I57zRBaQ4QG3n4wmHA13Z1sJA3h1O_TIurd38n8n-yXSOCd8t5cT4hnQYifvmZURX2okay71V6KKElUQUrOApqGPl8I_RinCBfWq9Yq6D-BE8bzgPzO6t4duTXNJ90sBntoCufEFgz2qleXijtHSS0R0-92wLKPWvTnin_xPyR8T1G0',
+      communityPointsLabel: 'Pontos de comunidade',
+    },
+  },
+  produtos: [
+    {
+      id: 'mini-shop-serum',
+      nome: 'Golden Neroli Serum',
+      categoria: 'Cuidados com a pele',
+      descricao: 'Elixir de rosa-mosqueta e vitamina C · 30 ml',
+      preco: 54,
+      atributos: { badge: 'Bestseller', communityPoints: 120 },
+      foto: 'https://lh3.googleusercontent.com/aida/ALJJyrATDju1C6_Lm7bzYDWYAOc8sKWQJSCP8B-lCcQjFTFF8G5Sxb4N2w8eoLnLXw_c46V7H9TVGQ1gjzeY2gs4YAaUZsFs_MptdMHj4hJx0q7G7JwfQaU4s1Tlzphgi9624jA2_LFX96w1udnI5qIn_g-Vskrn__4TW92CyFHNQN8KZklER-Idp5UHgY9Wo-F_aQOlhFnhtSPHcKHjUbqbQNe6WenpVKKgjAdk6neUVRuvm2pWksl1',
+      naVitrine: true, esgotado: false, destaque: true,
+    },
+    {
+      id: 'mini-shop-aroma',
+      nome: 'Terra Aroma Set',
+      categoria: 'Bem-estar',
+      descricao: 'Difusor de cerâmica fosca e três blends de óleos botânicos',
+      preco: 78,
+      atributos: { badge: 'Host Pick', communityPoints: 180 },
+      foto: 'https://lh3.googleusercontent.com/aida/ALJJyrDiwis7U7q_Flkz6YAVHVU66nHqIueuz6A95OPipxBTT9wzi3T22hK7Z5-CpIjqPiaGSmajzLlXn22Zq1fOA-Rb-2EYUNWr3ESYtYZvN0TTq9ok8_CmQf2o7LDuhn1X0g_MC2AOlgc292tlECvHAi1fYO3tFxfTy3jGLfLEUJTxZE2_rSYqgYtjABnBueQORhiJh_6iQREJT2kZR_qeHvyN_SGYuOx52y3GbN8efKMf-B2nDsGjeQ',
+      naVitrine: true, esgotado: false, destaque: false,
+    },
+    {
+      id: 'mini-shop-matcha',
+      nome: 'Matcha Glow Ritual',
+      categoria: 'Rituais',
+      descricao: 'Matcha cerimonial Uji e colágeno marinho · 30 porções',
+      preco: 42,
+      atributos: { badge: 'New', communityPoints: 95 },
+      foto: 'https://lh3.googleusercontent.com/aida/ALJJyrCPMJzGExPWh2U_uxjaZSI0qAtxrmIR5MFI_Jem9lJerjky6enZjb6kLOPrDCmkcVxGdEBMSpUYmuD59_f5yTaQrIkN-6TEdGCHU50DIxbcc3WQSKQp9yhFgWMJb2w_JEfDgn_VVhp0vq9I-7bFN7Y8SObLs94V6861r-4LCShqbPNy_rsXOMhM7z6v4k29PnBi32QzHv2AlQcaqGbfbEPReIImBMrHhEehIJg844lcPlZCSy1luQ',
+      naVitrine: true, esgotado: false, destaque: false,
+    },
+  ],
+}
+
+export default miniShopDemo

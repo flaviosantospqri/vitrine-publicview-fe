@@ -48,7 +48,7 @@ function Feature({ label, value, accent, mutedText }: { label: string; value: st
   </li>
 }
 
-function ServiceCard({ product, fields, featured, ctaLabel, colors, onSelect, onBook }: {
+function ServiceCard({ product, fields, featured, ctaLabel, colors, onBook }: {
   product: Product
   fields: TemplateField[]
   featured: boolean
@@ -182,7 +182,7 @@ export default function ServicesShowcase({ storeName, storePath, products, field
         </header>
         {products.length ? <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
           {products.map(product => <ServiceCard key={product.id} product={product} fields={fields} featured={product.destaque} ctaLabel={ctaLabel} colors={colors} onBook={addBooking} />)}
-        </div> : <div className="rounded-2xl border p-10 text-center" style={{ backgroundColor: surface, borderColor }}><h3 className="font-display text-2xl">Os serviços estão sendo preparados</h3><p className="mt-2 text-sm" style={{ color: mutedText }}>Volte em breve para conhecer as opções de atendimento.</p></div>}
+        </div> : <div className="rounded-2xl border p-10 text-center" style={{ backgroundColor: surface, borderColor: colors.border }}><h3 className="font-display text-2xl">Os serviços estão sendo preparados</h3><p className="mt-2 text-sm" style={{ color: mutedText }}>Volte em breve para conhecer as opções de atendimento.</p></div>}
       </section>}
 
       <section id="apresentacao" className="mt-10 scroll-mt-24 grid items-stretch gap-5 md:grid-cols-2 sm:mt-12" aria-label="Como funciona o atendimento">

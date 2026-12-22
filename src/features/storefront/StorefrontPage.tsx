@@ -4,6 +4,8 @@ import { amount, brl, categories, cents, fllatechWhatsApp, isOpen, step, wa, typ
 import { storefrontPreset } from './visualPresets'
 import AutomotiveShowroom, { automotiveThemeStyle } from './AutomotiveShowroom'
 import ServicesShowcase from './ServicesShowcase'
+import MiniShopShowcase from './MiniShopShowcase'
+import FoodShowcase from './FoodShowcase'
 
 const searchKey = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 let nextLine = 0
@@ -11,7 +13,7 @@ let nextLine = 0
 function FllatechCredit({ linked = false }: { linked?: boolean }) {
   const mark = <><img src="/fotos/filatech.webp" alt="" width="18" height="18" className="size-[18px] shrink-0 rounded-[4px]" /><span>{linked ? 'Desenvolvido por ' : 'Digital por '}<strong className="font-black">Fllatech</strong></span></>
   return linked
-    ? <a href="https://fllatech.com.br" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#f6dfbb] hover:underline">{mark}</a>
+    ? <a href="https://fllatech.com.br" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm text-ouro hover:underline">{mark}</a>
     : <span className="inline-flex items-center gap-2 rounded-full border border-ouro/40 bg-forno/90 px-2.5 py-1.5 text-sm text-[#fff1d8]">{mark}</span>
 }
 
@@ -88,14 +90,14 @@ function ProductPanel({ product, close, add, name, setName, phone, demo, ctaLabe
   </Modal>
 }
 
-function Basket({ items, change, remove, config, close, name, setName, phone, demo }: CustomerName & { items: OrderLine[]; change: (key: number, quantity: number) => void; remove: (key: number) => void; config: Settings; close: () => void; phone: string; demo: boolean }) {
+function Basket({ items, change, remove, config, close, name, setName, phone, demo, segment }: CustomerName & { items: OrderLine[]; change: (key: number, quantity: number) => void; remove: (key: number) => void; config: Settings; close: () => void; phone: string; demo: boolean; segment: string }) {
   const [mode, setMode] = useState<'Retirada' | 'Entrega'>('Retirada')
   const [note, setNote] = useState('')
   const fee = mode === 'Entrega' ? config.entrega : 0
   const total = items.reduce((sum, item) => sum + cents(item), 0) / 100 + fee
   const orderMessage = `Olá! Quero fazer um pedido para ${name.trim() || 'cliente'}.\n${items.map(item => `• ${item.product.nome} — ${amount(item.product, item.quantity)} (${brl(cents(item) / 100)})${item.note ? ` — ${item.note}` : ''}`).join('\n')}\n${mode === 'Entrega' ? `Entrega: ${brl(fee)}\n` : ''}Total estimado: ${brl(total)}${note.trim() ? `\nObservação: ${note.trim()}` : ''}`
   return <Modal title="Sua sacola" onClose={close} demo={demo}>
-    {items.length === 0 ? <div className="grid gap-4 p-6"><p>Sua sacola está vazia. Escolha algo gostoso no cardápio!</p><button className={primary} onClick={close}>Voltar ao cardápio</button></div> :
+    {items.length === 0 ? <div className="grid gap-4 p-6"><p>{segment === 'padaria' ? 'Sua sacola está vazia. Escolha algo gostoso no cardápio!' : 'Sua sacola está vazia. Adicione produtos da vitrine.'}</p><button className={primary} onClick={close}>{segment === 'padaria' ? 'Voltar ao cardápio' : 'Voltar à vitrine'}</button></div> :
       <div className="grid gap-4 p-5">
         <ul className="divide-y divide-linha rounded-lg border border-linha bg-papel">
           {items.map(item => <li className="grid gap-1 p-3" key={item.key}>
@@ -144,7 +146,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const storeName = store.tenantName || 'Vitrine'
   const segment = store.segment || 'padaria'
   const preset = storefrontPreset(segment)
-  const phone = (config.whatsapp || (demo && preset.id !== 'services' ? fllatechWhatsApp : '')).replace(/\D/g, '')
+  const phone = (config.whatsapp || '').replace(/\D/g, '')
   const banner = store.banners?.[0]
   const presentation = store.template?.presentation || {}
   const layout = String(presentation.layout || (preset.id === 'services' ? 'services' : preset.id === 'beauty' ? 'gallery' : 'catalog'))
@@ -213,6 +215,16 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
     {sections.includes('contact') && <Footer className="services-footer" config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} descriptor={preset.descriptor} itemPlural={itemPlural} logoUrl={logoUrl} />}
     {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={false} fields={templateFields} segment={segment} close={() => setSelected(null)} add={() => undefined} />}
   </div>
+  if (preset.id === 'beauty') return <div className="storefront-theme min-h-screen" data-segment={segment} data-visual-preset={preset.id} style={{ backgroundColor, color: backgroundTextColor, '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': backgroundColor, '--color-salvia-forte': `color-mix(in srgb, ${backgroundColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 67%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${primaryColor} 12%, ${surfaceColor})`, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor) } as React.CSSProperties}>
+    <MiniShopShowcase storeName={storeName} storePath={storePath} products={visible} fields={templateFields} banner={banner} presentation={presentation} theme={store.theme} phone={phone} cartCount={items.length} notice={notice} showCatalog={sections.includes('catalog')} onAddToBag={product => { setItems(previous => [...previous, { key: nextLine++, product, quantity: step(product), note: '' }]); track('add_to_cart', product.id); setNotice(`${product.nome} foi adicionado à sacola.`) }} onOpenBag={() => { setBasket(true); setNotice('') }} />
+    {sections.includes('contact') && <Footer className="beauty-footer" config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} descriptor={preset.descriptor} itemPlural={itemPlural} logoUrl={logoUrl} />}
+    {basket && <Basket items={items} name={name} setName={setName} config={config} phone={phone} demo={demo} segment={segment} close={() => setBasket(false)} change={(key, quantity) => setItems(previous => previous.map(item => item.key === key ? { ...item, quantity } : item))} remove={key => setItems(previous => previous.filter(item => item.key !== key))} />}
+  </div>
+  if (layout === 'food') return <div className="storefront-theme min-h-screen" data-segment={segment} data-visual-preset="food" style={{ backgroundColor, color: backgroundTextColor, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor), '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': backgroundColor, '--color-salvia-forte': `color-mix(in srgb, ${backgroundColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 68%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${textColor} 14%, ${surfaceColor})` } as React.CSSProperties}>
+    <FoodShowcase storeName={storeName} storePath={storePath} products={visible} banner={banner} presentation={presentation} theme={store.theme} cartCount={items.length} notice={notice} onAddToBag={product => { setItems(previous => [...previous, { key: nextLine++, product, quantity: step(product), note: '' }]); track('add_to_cart', product.id); setNotice(`${product.nome} foi adicionado ao pedido.`) }} onOpenBag={() => { setBasket(true); setNotice('') }} />
+    {sections.includes('contact') && <Footer className="food-footer" config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} descriptor={preset.descriptor} itemPlural={itemPlural} logoUrl={logoUrl} />}
+    {basket && <Basket items={items} name={name} setName={setName} config={config} phone={phone} demo={demo} segment={segment} close={() => setBasket(false)} change={(key, quantity) => setItems(previous => previous.map(item => item.key === key ? { ...item, quantity } : item))} remove={key => setItems(previous => previous.filter(item => item.key !== key))} />}
+  </div>
   return <div className="storefront-theme min-h-screen" data-segment={segment} data-visual-preset={preset.id} style={{ backgroundColor, color: backgroundTextColor, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor), '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': `color-mix(in srgb, ${backgroundColor} 88%, ${surfaceColor})`, '--color-salvia-forte': `color-mix(in srgb, ${surfaceColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 68%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${textColor} 18%, ${surfaceColor})` } as React.CSSProperties}>
     <header className="sticky top-0 z-30 border-b border-linha/70 bg-papel/90 text-tinta shadow-[0_3px_18px_#1d281b0d] backdrop-blur-xl">
       <div className={`${wrap} flex min-h-[64px] items-center justify-between gap-1 max-sm:!px-3 sm:min-h-[68px] sm:gap-4`}>
@@ -225,7 +237,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
       </div>
     </header>
     <main>
-      <section className={`relative isolate flex min-h-[438px] items-end overflow-hidden bg-forno sm:min-h-[462px] sm:items-center ${preset.id === 'automotive' ? 'sm:min-h-[500px]' : ''}`} style={{ color: readableColor(secondaryColor), ...(!heroImage ? { backgroundImage: heroBackdrop } : {}) }}>
+      <section className="relative isolate flex min-h-[438px] items-end overflow-hidden bg-forno sm:min-h-[462px] sm:items-center" style={{ color: readableColor(secondaryColor), ...(!heroImage ? { backgroundImage: heroBackdrop } : {}) }}>
         {heroImage && <img src={heroImage} alt={banner?.title || `Vitrine da ${storeName}`} className="absolute inset-0 -z-20 size-full object-cover object-[66%_center] sm:object-[center_48%]" />}
         {heroImage && <div className="absolute inset-0 -z-10 bg-linear-to-t from-forno via-forno/80 to-forno/5 sm:bg-linear-to-r sm:from-forno sm:via-forno/75 sm:to-transparent" />}
         <div className={`${wrap} py-9 sm:py-14`}>
@@ -274,7 +286,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
       {ctaMode === 'whatsapp' && visible.some(product => product.preco !== undefined) && <button onClick={() => { setBasket(true); setNotice('') }} className={`${primary} min-h-12 !rounded-full border border-white/40 !px-4 shadow-[0_5px_20px_#3b20134d]`}><Icon name="bag" /> Sacola <span className="grid min-h-6 min-w-6 place-items-center rounded-full bg-ouro px-1 text-xs font-black text-tinta">{items.length}</span></button>}
     </div>
     {selected && <ProductPanel key={selected.id} product={selected} name={name} setName={setName} phone={phone} demo={demo} ctaLabel={ctaLabel} allowOrder={ctaMode === 'whatsapp'} fields={templateFields} segment={segment} close={() => setSelected(null)} add={item => { track('add_to_cart', item.product.id); setItems(prev => [...prev, item]); setSelected(null); setNotice('Item adicionado à sacola.') }} />}
-    {basket && <Basket items={items} name={name} setName={setName} config={config} phone={phone} demo={demo} close={() => setBasket(false)} change={(key, quantity) => setItems(prev => prev.map(item => item.key === key ? { ...item, quantity } : item))} remove={key => setItems(prev => prev.filter(item => item.key !== key))} />}
+    {basket && <Basket items={items} name={name} setName={setName} config={config} phone={phone} demo={demo} segment={segment} close={() => setBasket(false)} change={(key, quantity) => setItems(prev => prev.map(item => item.key === key ? { ...item, quantity } : item))} remove={key => setItems(prev => prev.filter(item => item.key !== key))} />}
   </div>
 }
 

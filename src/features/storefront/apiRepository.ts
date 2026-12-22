@@ -5,7 +5,7 @@ import { storefrontPreset } from './visualPresets'
 export type ApiIdentity = { userId: string; email: string; name: string; platformRole: string | null; memberships: Array<{ tenantId: string; role: string }> }
 type ApiProduct = { id: string; name: string; category: string; description: string; priceCents: number | null; unit: string; attributes?: Record<string, unknown>; photoUrl: string; visible: boolean; soldOut: boolean; featured: boolean }
 type ApiConfig = { tenantId: string; settings: Record<string, unknown>; theme: Record<string, unknown>; banners: unknown[] }
-type ApiStore = { id: string; slug: string; name: string; segment?: string; configuration: ApiConfig | null; products: ApiProduct[] }
+type ApiStore = { id: string; slug: string; name: string; segment?: string; isShowcase?: boolean; configuration: ApiConfig | null; products: ApiProduct[] }
 type ApiTenantContext = ApiStore & { status: string }
 
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -38,7 +38,7 @@ function mapStore(source: ApiStore): Store {
     tenantName: source.name,
     tenantSlug: source.slug,
     segment,
-    isDemo: false,
+    isDemo: source.isShowcase === true || settings.isDemo === true,
     produtos: source.products.map(product => mapProduct(product, preset.id === 'bakery')),
     config: { abertura: typeof settings.abertura === 'string' ? settings.abertura : '', fechamento: typeof settings.fechamento === 'string' ? settings.fechamento : '', entrega: typeof settings.entrega === 'number' ? settings.entrega : 0, whatsapp: typeof settings.whatsapp === 'string' ? settings.whatsapp : '' },
     theme: { primaryColor: choose(storedPrimary, presetTheme.primaryColor, ['#34404a', ...(segment === 'padaria' ? [] : ['#762b38'])]), secondaryColor: choose(storedSecondary, presetTheme.secondaryColor, ['#34404a', '#293628']), accentColor: choose(storedAccent, presetTheme.accentColor, ['#d7a95b', '#f3cfb1']), backgroundColor: choose(source.configuration?.theme?.backgroundColor, presetTheme.backgroundColor, ['#f2f4f7', '#faf6ed']), surfaceColor: choose(source.configuration?.theme?.surfaceColor, presetTheme.surfaceColor, ['#ffffff']), textColor: choose(source.configuration?.theme?.textColor, presetTheme.textColor, ['#26313c']), logoUrl: typeof source.configuration?.theme?.logoUrl === 'string' ? source.configuration.theme.logoUrl : undefined, faviconUrl: typeof source.configuration?.theme?.faviconUrl === 'string' ? source.configuration.theme.faviconUrl : undefined },
