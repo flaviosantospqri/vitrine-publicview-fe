@@ -9,12 +9,14 @@ import { useEffect, useRef, useState } from 'react'
 type Option = { value: string; label: string; disabled?: boolean }
 
 export function SelectField({ value, onChange, options, placeholder = 'Selecione uma opção', disabled = false, required = false, className = '', 'aria-label': ariaLabel }: { value: string; onChange: (value: string) => void; options: Option[]; placeholder?: string; disabled?: boolean; required?: boolean; className?: string; 'aria-label'?: string }) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const portalContainer = () => triggerRef.current?.closest<HTMLElement>('.storefront-theme') ?? undefined
   return <Select.Root value={value} onValueChange={onChange} disabled={disabled} required={required}>
-    <Select.Trigger className={`field-select-trigger ${className}`} aria-label={ariaLabel}>
+    <Select.Trigger ref={triggerRef} className={`field-select-trigger ${className}`} aria-label={ariaLabel}>
       <Select.Value placeholder={placeholder} />
       <Select.Icon className="field-select-icon"><ChevronDown size={17} strokeWidth={1.8} /></Select.Icon>
     </Select.Trigger>
-    <Select.Portal><Select.Content className="field-select-content" position="popper" sideOffset={6}>
+    <Select.Portal container={portalContainer()}><Select.Content className="field-select-content" position="popper" sideOffset={6}>
       <Select.Viewport className="field-select-viewport">{options.map(option => <Select.Item key={option.value} value={option.value} disabled={option.disabled} className="field-select-item">
         <Select.ItemText>{option.label}</Select.ItemText><Select.ItemIndicator className="field-select-check"><Check size={15} /></Select.ItemIndicator>
       </Select.Item>)}</Select.Viewport>
@@ -31,11 +33,13 @@ function localDate(value: string) {
 export function DatePickerField({ value, onChange, min, placeholder = 'Selecione uma data', disabled = false, className = '' }: { value: string; onChange: (value: string) => void; min?: string; placeholder?: string; disabled?: boolean; className?: string }) {
   const selected = localDate(value)
   const minDate = min ? localDate(min) : undefined
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const portalContainer = () => triggerRef.current?.closest<HTMLElement>('.storefront-theme') ?? undefined
   return <Popover.Root>
-    <Popover.Trigger asChild><button type="button" disabled={disabled} className={`field-date-trigger ${className}`} aria-label={selected ? `Data selecionada: ${format(selected, 'd MMMM yyyy', { locale: ptBR })}` : placeholder}>
+    <Popover.Trigger asChild><button ref={triggerRef} type="button" disabled={disabled} className={`field-date-trigger ${className}`} aria-label={selected ? `Data selecionada: ${format(selected, 'd MMMM yyyy', { locale: ptBR })}` : placeholder}>
       <span className={selected ? '' : 'field-date-placeholder'}>{selected ? format(selected, 'dd/MM/yyyy') : placeholder}</span><span className="field-date-icon">▦</span>
     </button></Popover.Trigger>
-    <Popover.Portal><Popover.Content className="field-date-popover" sideOffset={7} align="start">
+    <Popover.Portal container={portalContainer()}><Popover.Content className="field-date-popover" sideOffset={7} align="start">
       <DayPicker mode="single" selected={selected} defaultMonth={selected || minDate} disabled={minDate ? { before: minDate } : undefined} onSelect={day => onChange(day ? format(day, 'yyyy-MM-dd') : '')} locale={ptBR} showOutsideDays fixedWeeks className="vitrine-calendar" components={{ Chevron: ({ orientation }) => orientation === 'left' ? <ChevronLeft size={17} /> : <ChevronRight size={17} /> }} />
     </Popover.Content></Popover.Portal>
   </Popover.Root>
