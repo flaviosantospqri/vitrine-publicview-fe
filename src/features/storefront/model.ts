@@ -2,13 +2,16 @@ import demoProducts from './demo-products.json'
 
 export const categories = ['Pães', 'Biscoitos', 'Doces', 'Salgados', 'Bolos', 'Restaurante', 'Encomendas'] as const
 export const units = ['kg', 'unidade', 'pacote'] as const
+export type TemplateField = { key: string; label: string; type: 'text' | 'number' | 'select' | 'boolean'; required: boolean; options?: string[] }
+export type StoreTemplateDefinition = { categories: string[]; fields: TemplateField[]; theme?: { primaryColor?: string }; presentation: Record<string, unknown> }
 export type Product = {
   id: string | number
   nome: string
-  categoria: typeof categories[number]
+  categoria: string
   descricao: string
-  preco: number
-  unidade: typeof units[number]
+  preco?: number
+  unidade?: string
+  atributos: Record<string, unknown>
   foto: string
   naVitrine: boolean
   esgotado: boolean
@@ -16,20 +19,20 @@ export type Product = {
 }
 export type Settings = { abertura: string; fechamento: string; entrega: number; whatsapp?: string }
 export type StoreBanner = { imageUrl: string; title?: string; subtitle?: string }
-export type Store = { produtos: Product[]; config: Settings; tenantId?: string; tenantName?: string; tenantSlug?: string; theme?: { primaryColor?: string }; banners?: StoreBanner[]; isDemo?: boolean }
+export type Store = { produtos: Product[]; config: Settings; tenantId?: string; tenantName?: string; tenantSlug?: string; segment?: string; template?: StoreTemplateDefinition; theme?: { primaryColor?: string }; banners?: StoreBanner[]; isDemo?: boolean }
 export type OrderLine = { key: number; product: Product; quantity: number; note: string }
 export const fllatechWhatsApp = '5532984453185'
 export const demo: Store = {
-  produtos: demoProducts as Product[],
+  produtos: demoProducts.map(product => ({ ...product, atributos: {} })) as Product[],
   config: { abertura: '06:00', fechamento: '20:00', entrega: 5, whatsapp: fllatechWhatsApp },
   theme: { primaryColor: '#762b38' },
   banners: [{ imageUrl: '/fotos/vitrine.webp', title: 'Da vitrine da padaria', subtitle: 'direto no WhatsApp' }],
   isDemo: true,
 }
 export const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format
-export const cents = (item: OrderLine) => Math.round(item.product.preco * (item.product.unidade === 'kg' ? item.quantity / 1000 : item.quantity) * 100)
+export const cents = (item: OrderLine) => Math.round((item.product.preco ?? 0) * (item.product.unidade === 'kg' ? item.quantity / 1000 : item.quantity) * 100)
 export const step = (p: Product) => p.unidade === 'kg' ? 100 : 1
-export const amount = (p: Product, q: number) => `${q} ${p.unidade === 'kg' ? 'g' : `${p.unidade}${q === 1 ? '' : 's'}`}`
+export const amount = (p: Product, q: number) => `${q} ${p.unidade === 'kg' ? 'g' : `${p.unidade || 'unidade'}${q === 1 ? '' : 's'}`}`
 export const wa = (number: string, message?: string) => `https://wa.me/${number.replace(/\D/g, '')}${message ? `?text=${encodeURIComponent(message)}` : ''}`
 export const interestLink = wa(fllatechWhatsApp, 'Oi, Fllatech! Adorei a vitrine digital para padarias e quero ter a minha. Como funciona?')
 

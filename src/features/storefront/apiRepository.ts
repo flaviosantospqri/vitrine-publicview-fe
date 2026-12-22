@@ -2,9 +2,9 @@ const apiBase = (import.meta.env.VITE_API_URL || 'https://vitrine-fllatech-backe
 import type { Product, Store } from './model'
 
 export type ApiIdentity = { userId: string; email: string; name: string; platformRole: string | null; memberships: Array<{ tenantId: string; role: string }> }
-type ApiProduct = { id: string; name: string; category: string; description: string; priceCents: number; unit: string; photoUrl: string; visible: boolean; soldOut: boolean; featured: boolean }
+type ApiProduct = { id: string; name: string; category: string; description: string; priceCents: number | null; unit: string; attributes?: Record<string, unknown>; photoUrl: string; visible: boolean; soldOut: boolean; featured: boolean }
 type ApiConfig = { tenantId: string; settings: Record<string, unknown>; theme: Record<string, unknown>; banners: unknown[] }
-type ApiStore = { id: string; slug: string; name: string; configuration: ApiConfig | null; products: ApiProduct[] }
+type ApiStore = { id: string; slug: string; name: string; segment?: string; configuration: ApiConfig | null; products: ApiProduct[] }
 type ApiTenantContext = ApiStore & { status: string }
 
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -20,7 +20,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 const validCategories = ['Pães', 'Biscoitos', 'Doces', 'Salgados', 'Bolos', 'Restaurante', 'Encomendas'] as const
 const validUnits = ['kg', 'unidade', 'pacote'] as const
 function mapProduct(product: ApiProduct): Product {
-  return { id: product.id, nome: product.name, categoria: ((validCategories as readonly string[]).includes(product.category) ? product.category : 'Encomendas') as typeof validCategories[number], descricao: product.description || '', preco: product.priceCents / 100, unidade: ((validUnits as readonly string[]).includes(product.unit) ? product.unit : 'unidade') as 'kg' | 'unidade' | 'pacote', foto: product.photoUrl || '', naVitrine: product.visible, esgotado: product.soldOut, destaque: product.featured }
+  return { id: product.id, nome: product.name, categoria: product.category || 'Geral', descricao: product.description || '', ...(product.priceCents !== null ? { preco: product.priceCents / 100 } : {}), unidade: product.unit || '', atributos: product.attributes || {}, foto: product.photoUrl || '', naVitrine: product.visible, esgotado: product.soldOut, destaque: product.featured }
 }
 function mapStore(source: ApiStore): Store {
   const settings = source.configuration?.settings ?? {}
@@ -28,10 +28,12 @@ function mapStore(source: ApiStore): Store {
     tenantId: source.id,
     tenantName: source.name,
     tenantSlug: source.slug,
+    segment: source.segment || 'padaria',
     isDemo: false,
     produtos: source.products.map(mapProduct),
     config: { abertura: typeof settings.abertura === 'string' ? settings.abertura : '', fechamento: typeof settings.fechamento === 'string' ? settings.fechamento : '', entrega: typeof settings.entrega === 'number' ? settings.entrega : 0, whatsapp: typeof settings.whatsapp === 'string' ? settings.whatsapp : '' },
     theme: { primaryColor: typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : '#762b38' },
+    template: (settings.templateSnapshot && typeof settings.templateSnapshot === 'object' ? settings.templateSnapshot : undefined) as Store['template'],
     banners: (source.configuration?.banners ?? []).filter((banner): banner is { imageUrl: string; title?: string; subtitle?: string } => typeof banner === 'object' && banner !== null && 'imageUrl' in banner && typeof banner.imageUrl === 'string'),
   }
 }
@@ -47,7 +49,7 @@ export async function saveTenantStore(tenantId: string, previous: ReturnType<typ
   const nextById = new Map(next.produtos.filter(product => product.id).map(product => [String(product.id), product]))
   for (const [id] of prevById) if (!nextById.has(id)) await apiRequest(`/tenants/${tenantId}/admin/products/${encodeURIComponent(id)}`, { method: 'DELETE' })
   for (const product of next.produtos) {
-    const payload = { name: product.nome, category: product.categoria, description: product.descricao, priceCents: Math.round(product.preco * 100), unit: product.unidade, photoUrl: product.foto, visible: product.naVitrine, soldOut: product.esgotado, featured: product.destaque }
+    const payload = { name: product.nome, category: product.categoria, description: product.descricao, priceCents: product.preco === undefined ? null : Math.round(product.preco * 100), unit: product.unidade || '', attributes: product.atributos || {}, photoUrl: product.foto, visible: product.naVitrine, soldOut: product.esgotado, featured: product.destaque }
     if (typeof product.id === 'string' && prevById.has(product.id)) await apiRequest(`/tenants/${tenantId}/admin/products/${encodeURIComponent(product.id)}`, { method: 'PATCH', body: JSON.stringify(payload) })
     else await apiRequest(`/tenants/${tenantId}/admin/products`, { method: 'POST', body: JSON.stringify(payload) })
   }

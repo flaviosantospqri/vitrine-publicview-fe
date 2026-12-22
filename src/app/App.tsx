@@ -65,7 +65,7 @@ export default function App() {
       setAdminState('loading')
       findAdminStore(route.tenantSlug).then(result => {
         if (!active) return
-        if (!result) { setAdminState('denied'); setAdminError('Sua conta não tem acesso à área desta padaria.'); return }
+        if (!result) { setAdminState('denied'); setAdminError('Sua conta não tem acesso a esta área.'); return }
         setStore(result); setAdminState('ready')
       }).catch(() => { if (active) setAdminState('signed-out') })
     }
@@ -82,7 +82,7 @@ export default function App() {
       try {
         await login(email, password)
         const next = await findAdminStore(adminSlug)
-        if (!next) { await logout(); throw new Error('Esta conta não tem acesso a esta padaria.') }
+        if (!next) { await logout(); throw new Error('Esta conta não tem acesso a esta área.') }
         const identity = await currentIdentity()
         setIdentityName(identity.name); setStore(next); setAdminError(''); setAdminState('ready')
       } catch (error) { setAdminState('signed-out'); setAdminError(error instanceof Error ? error.message : 'Não foi possível entrar.') }
@@ -117,9 +117,9 @@ function InvitationPage({ token }: { token: string }) {
       const identity = await currentIdentity()
       const contexts = await Promise.all(identity.memberships.map(async membership => { try { return await tenantAdminContext(membership.tenantId) } catch { return null } }))
       const firstStore = contexts.find((context): context is Store => context !== null)
-      if (!firstStore?.tenantSlug) throw new Error('A conta foi ativada, mas não encontrei uma padaria vinculada. Peça um novo convite à plataforma.')
+      if (!firstStore?.tenantSlug) throw new Error('A conta foi ativada, mas não encontrei um cliente vinculado. Peça um novo convite à plataforma.')
       window.location.replace(`/${firstStore.tenantSlug}/admin`)
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Não foi possível ativar o acesso.'); setBusy(false) }
   }
-  return <main className={`${wrap} grid min-h-screen content-center py-10`}><section className="mx-auto w-full max-w-md rounded-xl border border-linha bg-[#fffaf1] p-5 sm:p-7"><h1 className="font-display text-3xl font-bold">Ative o acesso à sua padaria</h1><p className="mt-2 text-sm text-casca">Crie sua senha para acessar e configurar a vitrine.</p><form className="mt-5 grid gap-4" onSubmit={submit}><label className="grid gap-1 font-bold">Nome<input required autoComplete="name" className={field} value={name} onChange={event => setName(event.target.value)} /></label><label className="grid gap-1 font-bold">Senha<input required minLength={12} type="password" autoComplete="new-password" className={field} value={password} onChange={event => setPassword(event.target.value)} /></label><label className="grid gap-1 font-bold">Confirme a senha<input required minLength={12} type="password" autoComplete="new-password" className={field} value={confirm} onChange={event => setConfirm(event.target.value)} /></label>{error && <p role="alert" className="text-sm font-bold text-vinho">{error}</p>}<button disabled={busy} className={`${primary} disabled:opacity-60`}>{busy ? 'Ativando acesso…' : 'Ativar acesso'}</button></form><p className="mt-4 text-xs text-casca">Este convite é pessoal, de uso único e expira em sete dias.</p></section></main>
+  return <main className={`${wrap} grid min-h-screen content-center py-10`}><section className="mx-auto w-full max-w-md rounded-xl border border-linha bg-[#fffaf1] p-5 sm:p-7"><h1 className="font-display text-3xl font-bold">Ative o acesso ao seu ambiente</h1><p className="mt-2 text-sm text-casca">Crie sua senha para acessar e configurar sua vitrine.</p><form className="mt-5 grid gap-4" onSubmit={submit}><label className="grid gap-1 font-bold">Nome<input required autoComplete="name" className={field} value={name} onChange={event => setName(event.target.value)} /></label><label className="grid gap-1 font-bold">Senha<input required minLength={12} type="password" autoComplete="new-password" className={field} value={password} onChange={event => setPassword(event.target.value)} /></label><label className="grid gap-1 font-bold">Confirme a senha<input required minLength={12} type="password" autoComplete="new-password" className={field} value={confirm} onChange={event => setConfirm(event.target.value)} /></label>{error && <p role="alert" className="text-sm font-bold text-vinho">{error}</p>}<button disabled={busy} className={`${primary} disabled:opacity-60`}>{busy ? 'Ativando acesso…' : 'Ativar acesso'}</button></form><p className="mt-4 text-xs text-casca">Este convite é pessoal, de uso único e expira em sete dias.</p></section></main>
 }

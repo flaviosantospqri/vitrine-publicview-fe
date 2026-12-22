@@ -17,6 +17,10 @@
   --color-forno: #1b261c;
 }
 
+.storefront-theme .bg-vinho { background-color: var(--store-primary, #762b38) !important; }
+.storefront-theme .text-vinho { color: var(--store-primary, #762b38) !important; }
+.storefront-theme .border-vinho { border-color: var(--store-primary, #762b38) !important; }
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
