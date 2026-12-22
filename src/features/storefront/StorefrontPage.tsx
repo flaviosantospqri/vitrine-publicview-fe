@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Brand, DemoBadge, Icon, Modal, Photo, btn, field, outline, primary, wrap } from '../../shared/ui/Interface'
 import { amount, brl, categories, cents, fllatechWhatsApp, isOpen, step, wa, type OrderLine, type Product, type Settings, type Store, type TemplateField } from './model'
+import { storefrontPreset } from './visualPresets'
 
 const searchKey = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 let nextLine = 0
@@ -23,10 +24,11 @@ function PriceTag({ product, segment }: { product: Product; segment: string }) {
 }
 
 function attributeText(value: unknown, field?: TemplateField) { return field?.type === 'boolean' ? value === true || value === 'true' ? 'Sim' : 'Não' : String(value) }
-function readableColor(color: string) { const hex = color.replace('#', ''); if (!/^[\da-f]{6}$/i.test(hex)) return '#ffffff'; const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4); return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722 > .42 ? '#17212b' : '#ffffff' }
+function readableColor(background: string, preferred?: string) { const luminance = (color: string) => { const hex = color.replace('#', ''); if (!/^[\da-f]{6}$/i.test(hex)) return 1; const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4); return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722 }; const contrast = (foreground: string, color: string) => { const [light, dark] = [luminance(foreground), luminance(color)].sort((a, b) => b - a); return (light + .05) / (dark + .05) }; if (preferred && contrast(preferred, background) >= 4.5) return preferred; return contrast('#17212b', background) >= contrast('#ffffff', background) ? '#17212b' : '#ffffff' }
 
 function Card({ product, select, featured = false, ctaLabel = 'Pedir', layout = 'catalog', fields = [], segment = 'padaria' }: { product: Product; select: (p: Product) => void; featured?: boolean; ctaLabel?: string; layout?: string; fields?: TemplateField[]; segment?: string }) {
-  return <article className={`flex min-w-0 flex-col overflow-hidden rounded-xl border border-linha bg-papel shadow-sm ${layout === 'services' ? 'sm:flex-row' : ''}`}>
+  const visualPreset = storefrontPreset(segment)
+  return <article className={`storefront-item-card flex min-w-0 flex-col overflow-hidden rounded-xl border border-linha bg-papel shadow-sm ${visualPreset.id === 'automotive' ? 'storefront-item-card-automotive' : ''} ${visualPreset.id === 'beauty' ? 'storefront-item-card-beauty' : ''} ${layout === 'services' ? 'sm:flex-row' : ''}`}>
     <button onClick={() => select(product)} aria-label={`Ver ${product.nome}`} className={`relative block w-full overflow-hidden bg-cafe text-left focus-visible:-outline-offset-4 focus-visible:outline-white ${layout === 'gallery' ? 'aspect-[1.2]' : 'aspect-[1.72]'} ${layout === 'services' ? 'sm:aspect-auto sm:min-h-48 sm:w-64' : ''}`}>
       <Photo src={product.foto} alt={product.nome} className="object-center" />
       {(featured || product.esgotado) && <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-vinho px-3 py-1.5 text-xs font-extrabold tracking-[.065em] text-white uppercase">{product.esgotado ? 'Esgotado hoje' : <><Icon name="flame" className="size-4 text-ouro" /> Destaque</>}</span>}
@@ -113,10 +115,10 @@ function Basket({ items, change, remove, config, close, name, setName, phone, de
   </Modal>
 }
 
-function Footer({ config, storePath, storeName, demo, phone, segment, itemPlural, logoUrl }: { config: Settings; storePath: string; storeName: string; demo: boolean; phone: string; segment: string; itemPlural: string; logoUrl: string }) {
+function Footer({ config, storePath, storeName, demo, phone, descriptor, itemPlural, logoUrl }: { config: Settings; storePath: string; storeName: string; demo: boolean; phone: string; descriptor: string; itemPlural: string; logoUrl: string }) {
   return <footer id="contato" className="bg-cafe" style={{ color: 'var(--store-secondary-text)' }}>
     <div className={`${wrap} grid gap-8 pt-10 pb-8 sm:grid-cols-2 lg:grid-cols-[1.05fr_1.3fr_1fr]`}>
-      <div><Brand href={storePath} name={storeName} descriptor={segment === 'padaria' ? 'CARDÁPIO DIGITAL' : 'VITRINE DIGITAL'} logoSrc={logoUrl} /><p className="mt-4 max-w-xs text-sm opacity-80">{demo ? 'Um exemplo de vitrine digital. Itens, preços e horários são ilustrativos.' : `Confira ${itemPlural} e fale diretamente com ${storeName}.`}</p></div>
+      <div><Brand href={storePath} name={storeName} descriptor={descriptor} logoSrc={logoUrl} /><p className="mt-4 max-w-xs text-sm opacity-80">{demo ? 'Um exemplo de vitrine digital. Itens, preços e horários são ilustrativos.' : `Confira ${itemPlural} e fale diretamente com ${storeName}.`}</p></div>
       <div>
           <h2 className="mb-3 font-display text-xl font-bold">{demo ? 'Quer uma vitrine para seu negócio?' : `Fale com ${storeName}`}</h2>
         <p className="max-w-xs text-sm leading-relaxed">{demo ? 'Fale com a Fllatech para adaptar a vitrine à sua marca e ao seu catálogo.' : `Tire dúvidas diretamente com ${storeName}.`}</p>
@@ -139,19 +141,22 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const demo = Boolean(store.isDemo)
   const storeName = store.tenantName || 'Vitrine'
   const segment = store.segment || 'padaria'
+  const preset = storefrontPreset(segment)
   const phone = (config.whatsapp || (demo ? fllatechWhatsApp : '')).replace(/\D/g, '')
   const banner = store.banners?.[0]
   const presentation = store.template?.presentation || {}
-  const layout = String(presentation.layout || 'catalog')
-  const itemPlural = String(presentation.itemPlural || (segment === 'padaria' ? 'produtos' : 'itens'))
-  const catalogTitle = String(presentation.catalogTitle || 'Nosso catálogo')
-  const ctaLabel = String(presentation.ctaLabel || 'Pedir')
+  const layout = String(presentation.layout || (preset.id === 'services' ? 'services' : preset.id === 'beauty' ? 'gallery' : 'catalog'))
+  const itemPlural = String(presentation.itemPlural || preset.itemPlural)
+  const catalogTitle = String(presentation.catalogTitle || preset.catalogTitle)
+  const ctaLabel = String(presentation.ctaLabel || preset.ctaLabel)
   const ctaMode = String(presentation.ctaMode || 'whatsapp')
-  const sections = Array.isArray(presentation.sections) ? presentation.sections as string[] : ['featured', 'catalog', 'contact']
+  const sections = Array.isArray(presentation.sections) ? [...new Set(['featured', ...(presentation.sections as string[])])] : ['featured', 'catalog', 'contact']
   const templateFields = store.template?.fields || []
-  const heroTitle = String(banner?.title || presentation.heroTitle || (demo ? 'Uma vitrine para o seu negócio' : `Conheça ${storeName}`)).replaceAll('{storeName}', storeName)
-  const heroSubtitle = String(banner?.subtitle || presentation.heroSubtitle || (demo ? 'Conheça uma vitrine digital feita para apresentar seu negócio.' : `Conheça ${itemPlural} e fale com ${storeName}.`)).replaceAll('{storeName}', storeName)
-  const segmentLabel = String(presentation.segmentLabel || (segment === 'padaria' ? 'padarias' : segment === 'veiculos' ? 'veículos' : segment || 'negócios'))
+  const defaultHeroTitle = preset.id === 'automotive' ? `Seleção especial de ${storeName}` : preset.id === 'services' ? 'Soluções para crescer com clareza' : preset.id === 'beauty' ? `Uma coleção feita para você` : preset.id === 'bakery' ? 'Feito com cuidado, todos os dias' : `Conheça ${storeName}`
+  const defaultHeroSubtitle = preset.id === 'automotive' ? 'Veículos selecionados com detalhes, procedência e atendimento personalizado.' : preset.id === 'services' ? 'Conheça nossos serviços e encontre o formato certo para o seu próximo passo.' : preset.id === 'beauty' ? 'Descubra produtos e combinações escolhidos pela nossa comunidade.' : preset.id === 'bakery' ? `Conheça ${itemPlural} preparados pela equipe ${storeName}.` : `Conheça ${itemPlural} e fale com ${storeName}.`
+  const heroTitle = String(banner?.title || presentation.heroTitle || (demo ? 'Uma vitrine para o seu negócio' : defaultHeroTitle)).replaceAll('{storeName}', storeName)
+  const heroSubtitle = String(banner?.subtitle || presentation.heroSubtitle || (demo ? 'Conheça uma vitrine digital feita para apresentar seu negócio.' : defaultHeroSubtitle)).replaceAll('{storeName}', storeName)
+  const segmentLabel = String(presentation.segmentLabel || ({ automotive: 'Showroom de veículos', services: 'Serviços especializados', beauty: 'Coleção da marca', bakery: 'Padarias', editorial: 'Vitrine digital' } as const)[preset.id])
   const selectProduct = (product: Product) => { track('cta_click', product.id); setSelected(product) }
   const [now, setNow] = useState(() => new Date())
   const [category, setCategory] = useState('Todos')
@@ -173,7 +178,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   }, [notice])
   const visible = produtos.filter(p => p.naVitrine)
   const featured = visible.filter(p => p.destaque)
-  const configuredCategories = store.template?.categories || categories
+  const configuredCategories = store.template?.categories?.length ? store.template.categories : demo ? categories : preset.categories
   const active = configuredCategories.filter(c => visible.some(p => p.categoria === c))
   const current = active.some(c => c === category) ? category : 'Todos'
   const filtered = visible.filter(p => (current === 'Todos' || p.categoria === current) && searchKey(p.nome).includes(searchKey(query)))
@@ -183,13 +188,23 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
   const primaryColor = store.theme?.primaryColor || '#762b38'
   const backgroundColor = store.theme?.backgroundColor || (segment === 'padaria' ? '#faf6ed' : '#f2f4f7')
   const surfaceColor = store.theme?.surfaceColor || '#ffffff'
-  const textColor = store.theme?.textColor || readableColor(surfaceColor)
-  const backgroundTextColor = store.theme?.textColor || readableColor(backgroundColor)
+  const textColor = readableColor(surfaceColor, store.theme?.textColor)
+  const backgroundTextColor = readableColor(backgroundColor, store.theme?.textColor)
   const logoUrl = store.theme?.logoUrl || (segment === 'padaria' ? '/fotos/padaria-modelo.svg' : '/fotos/vitrine-mark.svg')
-  return <div className="storefront-theme min-h-screen" data-segment={segment} style={{ backgroundColor, color: backgroundTextColor, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor), '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': `color-mix(in srgb, ${backgroundColor} 88%, ${surfaceColor})`, '--color-salvia-forte': `color-mix(in srgb, ${surfaceColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 68%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${textColor} 18%, ${surfaceColor})` } as React.CSSProperties}>
+  const heroImage = banner?.imageUrl || (preset.id === 'bakery' ? '/fotos/vitrine.webp' : visible[0]?.foto || '')
+  const heroBackdrop = preset.id === 'automotive'
+    ? 'radial-gradient(ellipse at 79% 44%, color-mix(in srgb, var(--store-accent) 24%, transparent), transparent 42%), linear-gradient(115deg, var(--store-secondary), color-mix(in srgb, var(--store-secondary) 66%, var(--store-primary)))'
+    : preset.id === 'services'
+      ? 'radial-gradient(ellipse at 82% 26%, color-mix(in srgb, var(--store-primary) 60%, white), transparent 46%), linear-gradient(115deg, var(--store-secondary), color-mix(in srgb, var(--store-primary) 76%, var(--store-secondary)))'
+      : preset.id === 'beauty'
+        ? 'radial-gradient(ellipse at 76% 34%, color-mix(in srgb, var(--store-accent) 38%, transparent), transparent 40%), linear-gradient(115deg, var(--store-secondary), var(--store-primary))'
+        : 'linear-gradient(115deg, var(--store-secondary), color-mix(in srgb, var(--store-secondary) 72%, var(--store-primary)))'
+  const featuredTitle = preset.id === 'automotive' ? 'Destaques da coleção' : preset.id === 'services' ? 'Serviços em destaque' : preset.id === 'beauty' ? 'Escolhas da comunidade' : preset.id === 'bakery' ? 'Favoritos da casa' : 'Destaques'
+  const catalogEyebrow = preset.id === 'automotive' ? 'SELEÇÃO EXCLUSIVA' : preset.id === 'services' ? 'ENCONTRE SEU PRÓXIMO PASSO' : preset.id === 'beauty' ? 'DESCUBRA A COLEÇÃO' : preset.id === 'bakery' ? 'FEITOS PARA VOCÊ' : 'EXPLORE'
+  return <div className="storefront-theme min-h-screen" data-segment={segment} data-visual-preset={preset.id} style={{ backgroundColor, color: backgroundTextColor, '--store-primary': primaryColor, '--store-primary-text': readableColor(primaryColor), '--store-secondary': secondaryColor, '--store-secondary-text': readableColor(secondaryColor), '--store-accent': accentColor, '--store-accent-text': readableColor(accentColor), '--color-vinho': primaryColor, '--color-cafe': secondaryColor, '--color-forno': secondaryColor, '--color-ouro': accentColor, '--color-creme': surfaceColor, '--color-papel': surfaceColor, '--color-salvia': `color-mix(in srgb, ${backgroundColor} 88%, ${surfaceColor})`, '--color-salvia-forte': `color-mix(in srgb, ${surfaceColor} 82%, ${secondaryColor})`, '--color-tinta': textColor, '--color-casca': `color-mix(in srgb, ${textColor} 68%, ${surfaceColor})`, '--color-linha': `color-mix(in srgb, ${textColor} 18%, ${surfaceColor})` } as React.CSSProperties}>
     <header className="sticky top-0 z-30 border-b border-linha/70 bg-papel/90 text-tinta shadow-[0_3px_18px_#1d281b0d] backdrop-blur-xl">
       <div className={`${wrap} flex min-h-[64px] items-center justify-between gap-1 max-sm:!px-3 sm:min-h-[68px] sm:gap-4`}>
-        <Brand href={storePath} name={storeName} light descriptor={segment === 'padaria' ? 'CARDÁPIO DIGITAL' : 'VITRINE DIGITAL'} logoSrc={logoUrl} />
+        <Brand href={storePath} name={storeName} light descriptor={preset.descriptor} logoSrc={logoUrl} />
         <div className="hidden items-center gap-2 text-sm font-bold text-casca md:flex"><Icon name="grid" className="size-4" /> Vitrine digital para {segmentLabel}</div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {config.abertura && config.fechamento && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-cafe/15 bg-white/65 px-2 py-1.5 text-xs font-bold text-cafe shadow-sm sm:gap-1.5 sm:px-3 sm:text-sm"><span className={`size-2 rounded-full ${open ? 'bg-[#5b9b57]' : 'bg-[#cc795d]'}`} />{open ? 'Aberto agora' : 'Fechado'}</span>}
@@ -198,15 +213,15 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
       </div>
     </header>
     <main>
-      <section className="relative isolate flex min-h-[438px] items-end overflow-hidden bg-forno sm:min-h-[462px] sm:items-center" style={{ color: readableColor(secondaryColor) }}>
-        <img src={banner?.imageUrl || '/fotos/vitrine.webp'} alt={banner?.title || `Vitrine da ${storeName}`} className="absolute inset-0 -z-20 size-full object-cover object-[66%_center] sm:object-[center_48%]" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-forno via-forno/80 to-forno/5 sm:bg-linear-to-r sm:from-forno sm:via-forno/75 sm:to-transparent" />
+      <section className={`relative isolate flex min-h-[438px] items-end overflow-hidden bg-forno sm:min-h-[462px] sm:items-center ${preset.id === 'automotive' ? 'sm:min-h-[500px]' : ''}`} style={{ color: readableColor(secondaryColor), ...(!heroImage ? { backgroundImage: heroBackdrop } : {}) }}>
+        {heroImage && <img src={heroImage} alt={banner?.title || `Vitrine da ${storeName}`} className="absolute inset-0 -z-20 size-full object-cover object-[66%_center] sm:object-[center_48%]" />}
+        {heroImage && <div className="absolute inset-0 -z-10 bg-linear-to-t from-forno via-forno/80 to-forno/5 sm:bg-linear-to-r sm:from-forno sm:via-forno/75 sm:to-transparent" />}
         <div className={`${wrap} py-9 sm:py-14`}>
           <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="flex items-center gap-3 text-sm font-black tracking-[.18em] text-ouro uppercase"><span className="h-px w-7 shrink-0 bg-ouro" /> {storeName}</p>
             {demo && <DemoBadge dark />}
           </div>
-          <h1 className="max-w-[740px] font-display text-[clamp(2.45rem,5.15vw,4.35rem)] leading-[1.04] font-bold tracking-[-.035em]">{heroTitle}{banner?.subtitle && <><br /><em className="font-medium text-ouro">{banner.subtitle}</em></>}</h1>
+          <h1 className="max-w-[740px] font-display text-[clamp(2.45rem,5.15vw,4.35rem)] leading-[1.04] font-bold tracking-[-.035em]">{heroTitle}</h1>
           <p className="mt-5 max-w-[410px] text-base leading-relaxed opacity-90 sm:text-lg">{heroSubtitle}</p>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-2">
             {(sections.includes('catalog') || sections.includes('contact')) && <a href={sections.includes('catalog') ? '#cardapio' : '#contato'} className={`${btn} min-h-12 bg-ouro !px-5 text-tinta hover:opacity-90`}>Ver {itemPlural} <Icon name="down" className="size-4" /></a>}
@@ -217,16 +232,16 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
       {sections.includes('featured') && featured.length > 0 && <section className={`${wrap} pt-9 pb-10 sm:pt-12 sm:pb-15`} aria-labelledby="destaques">
         <div className="mb-6 text-center sm:mb-8">
           <div className="mb-2 flex items-center justify-center gap-3 text-vinho"><span className="h-px w-8 bg-ouro" /><Icon name={segment === 'padaria' ? 'flame' : 'grid'} className="size-6" /><span className="h-px w-8 bg-ouro" /></div>
-          <h2 id="destaques" className="font-display text-4xl font-bold tracking-tight sm:text-[45px]">Destaques</h2>
+          <h2 id="destaques" className="font-display text-4xl font-bold tracking-tight sm:text-[45px]">{featuredTitle}</h2>
           <p className="mt-2 text-base text-casca">Itens em destaque nesta vitrine.</p>
         </div>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 sm:gap-6">{featured.map(product => <Card key={product.id} product={product} select={selectProduct} featured ctaLabel={ctaLabel} fields={templateFields} segment={segment} />)}</div>
+        {featured.length ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 sm:gap-6">{featured.map(product => <Card key={product.id} product={product} select={selectProduct} featured ctaLabel={ctaLabel} fields={templateFields} segment={segment} />)}</div> : <div className="mx-auto grid min-h-40 max-w-3xl place-content-center gap-2 rounded-2xl border border-linha bg-papel px-6 py-8 text-center shadow-sm"><span className="text-xs font-extrabold tracking-[.18em] text-vinho">{preset.descriptor}</span><h3 className="font-display text-2xl font-bold">Uma seleção especial está a caminho</h3><p className="mx-auto max-w-lg text-sm text-casca">Novos destaques de {storeName} serão apresentados aqui.</p></div>}
       </section>}
       {sections.includes('catalog') && <section id="cardapio" className="border-t border-linha bg-salvia pb-14" aria-labelledby="titulo-cardapio">
         <div className={`${wrap} pt-9 pb-5 sm:pt-12`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-2"><p className="text-sm font-black tracking-[.17em] text-vinho uppercase">{String(presentation.catalogEyebrow || 'Explore')}</p>{demo && <DemoBadge />}</div>
+              <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-2"><p className="text-sm font-black tracking-[.17em] text-vinho uppercase">{String(presentation.catalogEyebrow || catalogEyebrow)}</p>{demo && <DemoBadge />}</div>
           <h2 id="titulo-cardapio" className="font-display text-4xl font-bold tracking-tight sm:text-[45px]">{catalogTitle}</h2>
             </div>
           <label className="relative w-full sm:w-80"><span className="sr-only">Buscar {itemPlural} por nome</span><Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-vinho" /><input type="search" className={`${field} !pl-10`} placeholder={String(presentation.searchPlaceholder || `Buscar ${itemPlural}`)} value={query} onChange={e => setQuery(e.target.value)} /></label>
@@ -241,7 +256,7 @@ export default function StorefrontPage({ store, storePath, track }: { store: Sto
         </div>
       </section>}
     </main>
-    {sections.includes('contact') && <Footer config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} segment={segment} itemPlural={itemPlural} logoUrl={logoUrl} />}
+    {sections.includes('contact') && <Footer config={config} storePath={storePath} storeName={storeName} demo={demo} phone={phone} descriptor={preset.descriptor} itemPlural={itemPlural} logoUrl={logoUrl} />}
     <div className="fixed right-4 bottom-4 z-20 flex flex-col items-end gap-2 sm:right-7 sm:bottom-6">
       <div role="status" className={notice ? 'rounded-lg bg-cafe px-4 py-2 text-sm font-bold text-white shadow-lg' : 'sr-only'}>{notice}</div>
       {ctaMode === 'whatsapp' && visible.some(product => product.preco !== undefined) && <button onClick={() => { setBasket(true); setNotice('') }} className={`${primary} min-h-12 !rounded-full border border-white/40 !px-4 shadow-[0_5px_20px_#3b20134d]`}><Icon name="bag" /> Sacola <span className="grid min-h-6 min-w-6 place-items-center rounded-full bg-ouro px-1 text-xs font-black text-tinta">{items.length}</span></button>}

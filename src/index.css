@@ -69,6 +69,10 @@
 .storefront-theme .border-ouro { border-color: var(--store-accent, #f3cfb1) !important; }
 .storefront-theme .bg-creme,
 .storefront-theme .bg-papel { color: var(--color-tinta); }
+.storefront-theme[data-visual-preset='automotive'] .storefront-item-card { border-color: color-mix(in srgb, var(--color-tinta) 14%, var(--color-papel)); box-shadow: 0 16px 38px #00000030; }
+.storefront-theme[data-visual-preset='automotive'] .storefront-item-card-automotive .bg-cafe { background: linear-gradient(145deg, color-mix(in srgb, var(--store-secondary) 75%, var(--store-primary)), var(--store-secondary)); }
+.storefront-theme[data-visual-preset='beauty'] .storefront-item-card { border-color: color-mix(in srgb, var(--store-primary) 13%, var(--color-papel)); box-shadow: 0 12px 30px color-mix(in srgb, var(--store-primary) 7%, transparent); }
+.storefront-theme[data-visual-preset='services'] .storefront-item-card { box-shadow: 0 12px 30px #1722380d; }
 .storefront-theme .bg-vinho.text-white { color: var(--store-primary-text, #fff) !important; }
 .storefront-theme .bg-cafe.text-white { color: var(--store-secondary-text, #fff) !important; }
 .storefront-theme .bg-ouro.text-tinta { color: var(--store-accent-text, #292a21) !important; }

@@ -1,5 +1,6 @@
 const apiBase = (import.meta.env.VITE_API_URL || 'https://vitrine-fllatech-backend.onrender.com').replace(/\/$/, '')
 import type { Product, Store } from './model'
+import { storefrontPreset } from './visualPresets'
 
 export type ApiIdentity = { userId: string; email: string; name: string; platformRole: string | null; memberships: Array<{ tenantId: string; role: string }> }
 type ApiProduct = { id: string; name: string; category: string; description: string; priceCents: number | null; unit: string; attributes?: Record<string, unknown>; photoUrl: string; visible: boolean; soldOut: boolean; featured: boolean }
@@ -25,12 +26,12 @@ function mapProduct(product: ApiProduct): Product {
 function mapStore(source: ApiStore): Store {
   const settings = source.configuration?.settings ?? {}
   const segment = source.segment || 'padaria'
+  const presetTheme = storefrontPreset(segment).theme
   const storedPrimary = typeof source.configuration?.theme?.primaryColor === 'string' ? source.configuration.theme.primaryColor : undefined
   const storedSecondary = typeof source.configuration?.theme?.secondaryColor === 'string' ? source.configuration.theme.secondaryColor : undefined
   const storedAccent = typeof source.configuration?.theme?.accentColor === 'string' ? source.configuration.theme.accentColor : undefined
-  const primaryColor = segment !== 'padaria' && (!storedPrimary || storedPrimary.toLowerCase() === '#762b38') ? '#34404a' : storedPrimary || '#762b38'
-  const secondaryColor = segment !== 'padaria' && (!storedSecondary || storedSecondary.toLowerCase() === '#293628') ? '#34404a' : storedSecondary || '#293628'
-  const accentColor = segment !== 'padaria' && (!storedAccent || storedAccent.toLowerCase() === '#f3cfb1') ? '#d7a95b' : storedAccent || '#f3cfb1'
+  const legacy = (...values: string[]) => values.map(value => value.toLowerCase())
+  const choose = (value: unknown, fallback: string, oldDefaults: string[] = []) => typeof value === 'string' && value && !legacy(...oldDefaults).includes(value.toLowerCase()) ? value : fallback
   return {
     tenantId: source.id,
     tenantName: source.name,
@@ -39,7 +40,7 @@ function mapStore(source: ApiStore): Store {
     isDemo: false,
     produtos: source.products.map(mapProduct),
     config: { abertura: typeof settings.abertura === 'string' ? settings.abertura : '', fechamento: typeof settings.fechamento === 'string' ? settings.fechamento : '', entrega: typeof settings.entrega === 'number' ? settings.entrega : 0, whatsapp: typeof settings.whatsapp === 'string' ? settings.whatsapp : '' },
-    theme: { primaryColor, secondaryColor, accentColor, backgroundColor: typeof source.configuration?.theme?.backgroundColor === 'string' ? source.configuration.theme.backgroundColor : undefined, surfaceColor: typeof source.configuration?.theme?.surfaceColor === 'string' ? source.configuration.theme.surfaceColor : undefined, textColor: typeof source.configuration?.theme?.textColor === 'string' ? source.configuration.theme.textColor : undefined, logoUrl: typeof source.configuration?.theme?.logoUrl === 'string' ? source.configuration.theme.logoUrl : undefined, faviconUrl: typeof source.configuration?.theme?.faviconUrl === 'string' ? source.configuration.theme.faviconUrl : undefined },
+    theme: { primaryColor: choose(storedPrimary, presetTheme.primaryColor, ['#34404a', ...(segment === 'padaria' ? [] : ['#762b38'])]), secondaryColor: choose(storedSecondary, presetTheme.secondaryColor, ['#34404a', '#293628']), accentColor: choose(storedAccent, presetTheme.accentColor, ['#d7a95b', '#f3cfb1']), backgroundColor: choose(source.configuration?.theme?.backgroundColor, presetTheme.backgroundColor, ['#f2f4f7', '#faf6ed']), surfaceColor: choose(source.configuration?.theme?.surfaceColor, presetTheme.surfaceColor, ['#ffffff']), textColor: choose(source.configuration?.theme?.textColor, presetTheme.textColor, ['#26313c']), logoUrl: typeof source.configuration?.theme?.logoUrl === 'string' ? source.configuration.theme.logoUrl : undefined, faviconUrl: typeof source.configuration?.theme?.faviconUrl === 'string' ? source.configuration.theme.faviconUrl : undefined },
     template: (settings.templateSnapshot && typeof settings.templateSnapshot === 'object' ? settings.templateSnapshot : undefined) as Store['template'],
     banners: (source.configuration?.banners ?? []).filter((banner): banner is { imageUrl: string; title?: string; subtitle?: string } => typeof banner === 'object' && banner !== null && 'imageUrl' in banner && typeof banner.imageUrl === 'string'),
   }
